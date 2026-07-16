@@ -15,6 +15,7 @@
         "dereuromark/cakephp-tinyauth": "^3.0",
         "dereuromark/cakephp-tools": "^2.3",
         "friendsofcake/cakephp-csvview": "^4.0",
+        "google/auth": "^1.52",
         "google/recaptcha": "@stable",
         "josegonzalez/cakephp-upload": "^6.0",
         "maartenvr98/cakephp-bugsnag": "^1.3",
