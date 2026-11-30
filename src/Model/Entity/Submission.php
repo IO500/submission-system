@@ -25,7 +25,7 @@ use Cake\ORM\Entity;
  * @property string|null $information_list_name
  * @property string|null $information_identifier
  * @property string|null $information_submitter
- * @property \Cake\I18n\FrozenDate|null $information_submission_date
+ * @property \Cake\I18n\Date|null $information_submission_date
  * @property string|null $information_embargo_end_date
  * @property string|null $information_storage_install_date
  * @property string|null $information_storage_refresh_date
@@ -71,8 +71,8 @@ use Cake\ORM\Entity;
  * @property string|null $marker_md
  * @property string|null $storage_data
  * @property bool|null $include_in_io500
- * @property \Cake\I18n\FrozenDate|null $valid_from
- * @property \Cake\I18n\FrozenDate|null $valid_to
+ * @property \Cake\I18n\Date|null $valid_from
+ * @property \Cake\I18n\Date|null $valid_to
  * @property string|null $cdcl_url
  *
  * @property \App\Model\Entity\Release $release
@@ -115,7 +115,7 @@ class Submission extends Entity
      *
      * @var array
      */
-    protected $_accessible = [
+    protected array $_accessible = [
         '*' => true,
     ];
 }

@@ -1,5 +1,7 @@
 <div class="submissions index content">
-    <h2><?php echo __('USERS') ?></h2>
+    <div class="submissions-header">
+        <h2><?php echo __('Users') ?></h2>
+    </div>
 
     <div class="table-responsive">
         <table class="tb">
@@ -21,7 +23,7 @@
                     <td><?php echo h($user->email) ?></td>
                     <td class="tb-actions">
                         <?php
-                        echo $this->Html->link('<i class="fas fa-highlighter"></i>', ['action' => 'edit', $user->id], ['escape' => false]);
+                        echo $this->Html->link('<i class="bi bi-pencil-square"></i>', ['action' => 'edit', $user->id], ['escape' => false]);
                         ?>
                     </td>
                 </tr>

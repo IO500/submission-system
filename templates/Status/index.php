@@ -1,9 +1,11 @@
 <div class="submissions index content">
-    <h2><?php echo __('LIST STATUS') ?></h2>
-
-    <div class="submissions-action">
-        <?php echo $this->AuthLink->link(__('NEW'), ['action' => 'add'], ['class' => 'button float-right']) ?>
+    <div class="submissions-header">
+        <h2><?php echo __('Submission status') ?></h2>
+        <div class="submissions-action">
+            <?php echo $this->AuthLink->link(__('New'), ['action' => 'add'], ['class' => 'button']) ?>
+        </div>
     </div>
+
     
     <div class="table-responsive">
         <table class="tb">
@@ -20,7 +22,7 @@
                     <td class="tb-id"><?php echo $this->Number->format($s->id) ?></td>
                     <td><?php echo h($s->name) ?></td>
                     <td class="tb-actions">
-                        <?php echo $this->AuthLink->link('<i class="fas fa-highlighter"></i>', ['action' => 'edit', $s->id], ['escape' => false]) ?>
+                        <?php echo $this->AuthLink->link('<i class="bi bi-pencil-square"></i>', ['action' => 'edit', $s->id], ['escape' => false]) ?>
                     </td>
                 </tr>
                 <?php } ?>

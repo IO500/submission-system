@@ -1,7 +1,7 @@
 <div class="row">
     <div class="column-responsive column-80">
         <div class="listings view content">
-            <h2><?php echo h($listing->release->acronym) . ' ' . h($listing->type->name) ?> <?php echo $this->Form->postLink('<i class="fas fa-trash icon-right"></i>', ['action' => 'delete', $listing->id], ['confirm' => __('Are you sure you want to delete # {0}?', $listing->id), 'escape' => false]) ?></h2>
+            <h2><?php echo h($listing->release->acronym) . ' ' . h($listing->type->name) ?> <?php echo $this->Form->postLink('<i class="bi bi-trash icon-right"></i>', ['action' => 'delete', $listing->id], ['confirm' => __('Are you sure you want to delete # {0}?', $listing->id), 'escape' => false]) ?></h2>
 
             <table class="tb">
                 <tr>
@@ -28,7 +28,7 @@
                 <h2><?php echo __('Rank') ?></h2>
                 <div class="submissions-action">
                     <?php
-                    echo $this->Html->link(__('DOWNLOAD'), [
+                    echo $this->Html->link(__('Download'), [
                         'controller' => 'Listings',
                         'action' => 'download',
                         strtolower($listing->release->acronym),
@@ -50,9 +50,9 @@
                                 <th rowspan="2"><?php echo __('System') ?></th>
                                 <th rowspan="2"><?php echo __('Institution') ?></th>
                                 <th rowspan="2"><?php echo __('Filesystem Type') ?></th>
-                                <th rowspan="2" class="tb-number"><?php echo $this->Paginator->sort('score', _('Score')) ?></th>
-                                <th class="tb-center"><?php echo $this->Paginator->sort('io500_bw', _('BW')) ?></th>
-                                <th class="tb-center"><?php echo $this->Paginator->sort('io500_md', _('MD')) ?></th>
+                                <th rowspan="2" class="tb-number"><?php echo $this->Paginator->sort('score', __('Score')) ?></th>
+                                <th class="tb-center"><?php echo $this->Paginator->sort('io500_bw', __('BW')) ?></th>
+                                <th class="tb-center"><?php echo $this->Paginator->sort('io500_md', __('MD')) ?></th>
                             </tr>
                             <tr>
                                 <th class="tb-center">(GiB/s)</th>

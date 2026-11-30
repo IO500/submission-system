@@ -1,6 +1,10 @@
+/* Loaded inside the TinyMCE iframe (content_css), which does not inherit the page's
+   font link - hence the @import, so the editor body is Inter like everything else. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
 html {
     color: #222;
-    font-family: 'Roboto', sans-serif;
+    font-family: 'Inter', sans-serif;
     font-size: 14px;
     overflow-x: auto;
     overflow-y: scroll;

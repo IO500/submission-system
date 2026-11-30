@@ -15,6 +15,19 @@ use Cake\Datasource\ConnectionManager;
 class ListingsController extends AppController
 {
     /**
+     * Columns a list may be sorted by: the ones the table headers link to.
+     *
+     * Anything else in ?sort= used to be appended to `sortableFields` verbatim, which put
+     * the request's own string into ORDER BY - `?sort=SLEEP(1)` ran it. Mirrors
+     * io-500-webpage/src/Controller/ListingsController.php.
+     */
+    private const SORTABLE_FIELDS = [
+        'score',
+        'io500_bw',
+        'io500_md',
+    ];
+
+    /**
      * View method
      *
      * @param string|null $id Listing id.
@@ -26,11 +39,9 @@ class ListingsController extends AppController
         $this->paginate = [
             'maxLimit' => 10000,
         ];
-        $listing = $this->Listings->get($id, [
-            'contain' => [
-                'Types',
-                'Releases',
-            ],
+        $listing = $this->Listings->get($id, contain: [
+            'Types',
+            'Releases',
         ]);
 
         // Prepare the real table name for this release
@@ -49,9 +60,7 @@ class ListingsController extends AppController
             'limit' => 10000,
         ];
 
-        if (isset($this->request->getParam('?')['sort'])) {
-            $settings['sortWhitelist'][] = $this->request->getParam('?')['sort'];
-        }
+        $settings['sortableFields'] = self::SORTABLE_FIELDS;
 
         $submissions = $this->Listings->ListingsSubmissions->find('all')
             ->contain([
@@ -125,7 +134,7 @@ class ListingsController extends AppController
                     ->where([
                         'Releases.release_date <' => date('Y-m-d'),
                     ])
-                    ->order([
+                    ->orderBy([
                         'Releases.release_date' => 'DESC',
                     ])
                     ->first();
@@ -161,7 +170,7 @@ class ListingsController extends AppController
                 }
 
                 // Unlink previous table
-                \Cake\ORM\TableRegistry::remove('ListingsSubmissions');
+                \Cake\ORM\TableRegistry::getTableLocator()->remove('ListingsSubmissions');
                 $this->Listings->ListingsSubmissions = $this->fetchTable('ListingsSubmissions', [
                     'table' => $previous_table,
                 ]);
@@ -175,7 +184,7 @@ class ListingsController extends AppController
                         'Listings.type_id' => $type->id,
                         'Releases.release_date <' => $release->release_date->i18nFormat('yyyy-MM-dd'),
                     ])
-                    ->order([
+                    ->orderBy([
                         'Releases.release_date' => 'DESC',
                     ])
                     ->first();
@@ -189,7 +198,7 @@ class ListingsController extends AppController
                     ->where([
                         'ListingsSubmissions.listing_id' => $previous_listing->id,
                     ])
-                    ->order([
+                    ->orderBy([
                         'ListingsSubmissions.score' => 'DESC',
                     ])
                     ->limit($limit);
@@ -218,7 +227,7 @@ class ListingsController extends AppController
 //dd($scores);
 //die();
                 // We need to dinamically link the model to the new table
-                \Cake\ORM\TableRegistry::remove('ListingsSubmissions');
+                \Cake\ORM\TableRegistry::getTableLocator()->remove('ListingsSubmissions');
                 $this->Listings->ListingsSubmissions = $this->fetchTable('ListingsSubmissions', [
                     'table' => $table,
                 ]);
@@ -319,11 +328,9 @@ class ListingsController extends AppController
      */
     /*public function edit($id = null)
     {
-        $listing = $this->Listings->get($id, [
-            'contain' => [
-                'Releases',
-                'Submissions'
-            ],
+        $listing = $this->Listings->get($id, contain: [
+            'Releases',
+            'Submissions'
         ]);
 
         if (date('Y-m-d') > $listing->release->release_date->i18nFormat('yyyy-MM-dd')) {
@@ -343,9 +350,9 @@ class ListingsController extends AppController
             $this->Flash->error(__('The listing could not be saved. Please, try again.'));
         }
 
-        $types = $this->Listings->Types->find('list', ['limit' => 200]);
-        $releases = $this->Listings->Releases->find('list', ['limit' => 200]);
-        $submissions = $this->Listings->Submissions->find('list', ['limit' => 200]);
+        $types = $this->Listings->Types->find('list', limit: 200);
+        $releases = $this->Listings->Releases->find('list', limit: 200);
+        $submissions = $this->Listings->Submissions->find('list', limit: 200);
 
         $this->set(compact('listing', 'types', 'releases', 'submissions'));
     }*/
@@ -361,11 +368,9 @@ class ListingsController extends AppController
     {
         $this->request->allowMethod(['post', 'delete']);
 
-        $listing = $this->Listings->get($id, [
-            'contain' => [
-                'Types',
-                'Releases',
-            ],
+        $listing = $this->Listings->get($id, contain: [
+            'Types',
+            'Releases',
         ]);
 
         // Prepare the real table name for this release
@@ -443,15 +448,13 @@ class ListingsController extends AppController
             'maxLimit' => $limit,
         ];
 
-        if (isset($this->request->getParam('?')['sort'])) {
-            $settings['sortWhitelist'][] = $this->request->getParam('?')['sort'];
-        }
+        $settings['sortableFields'] = self::SORTABLE_FIELDS;
 
         $table = 'list_' . strtolower($release->acronym) . '_' . str_replace('ten', '10node', strtolower($url));
         $table = str_replace('-', '_', $table);
 
         // We need to dinamically link the model to the new table
-        \Cake\ORM\TableRegistry::remove('ListingsSubmissions');
+        \Cake\ORM\TableRegistry::getTableLocator()->remove('ListingsSubmissions');
         $this->Listings->ListingsSubmissions = $this->fetchTable('ListingsSubmissions', [
             'table' => $table,
         ]);

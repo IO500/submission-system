@@ -2,22 +2,25 @@
 <html>
 <head>
     <?php echo $this->Html->charset() ?>
+    <meta http-equiv='X-UA-Compatible' content='IE=edge,chrome=1'>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>
-        IO500 Hub
-        <?php echo $this->fetch('title') ?>
+        IO500 Hub - <?php echo $this->fetch('title') ?>
     </title>
     <?php echo $this->Html->meta('icon') ?>
 
-    <script src="https://kit.fontawesome.com/047bab46e1.js" crossorigin="anonymous"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/normalize.css@8.0.1/normalize.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lekton:wght@400;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/selectize.js/0.12.6/css/selectize.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
 
-    <?php echo $this->Html->css(['normalize.min', 'io500']) ?>
+    <meta name="theme-color" content="#d63b1e"/>
+
+    <?php echo $this->Html->css('io500') ?>
 
     <?php echo $this->fetch('meta') ?>
     <?php echo $this->fetch('css') ?>
@@ -41,10 +44,5 @@
 
     <?php echo $this->Html->script('default') ?>
     <?php echo $this->fetch('scriptBottom') ?>
-
-    <script type="module">
-      import BugsnagPerformance from '//d2wy8f7a9ursnm.cloudfront.net/v1/bugsnag-performance.min.js'
-      BugsnagPerformance.start({ apiKey: '7dd60037ac8b6b98432fa8024f131b9a' })
-    </script>
 </body>
 </html>

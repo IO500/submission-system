@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use Cake\Datasource\ConnectionManager;
-use Cake\I18n\FrozenTime;
+use Cake\I18n\DateTime;
 use Cake\ORM\TableRegistry;
 use Cake\Utility\Text;
 
@@ -32,7 +32,7 @@ class ReleasesController extends AppController
         $releases = $this->paginate($this->Releases, $settings);
 
         $next_release = $this->Releases->find('all')
-            ->order([
+            ->orderBy([
                 'Releases.release_date' => 'DESC',
             ])
             ->first();
@@ -49,13 +49,11 @@ class ReleasesController extends AppController
      */
     public function view($id = null)
     {
-        $release = $this->Releases->get($id, [
-            'contain' => [
-                'Listings',
-                'Submissions' => [
-                    'Status'
-                ]
-            ],
+        $release = $this->Releases->get($id, contain: [
+            'Listings',
+            'Submissions' => [
+                'Status'
+            ]
         ]);
 
         $types = $this->Releases->Listings->Types->find('all');
@@ -79,7 +77,7 @@ class ReleasesController extends AppController
             // Labels and order are kept; statuses reset to pending so the new
             // release starts fresh.
             $previous = $this->Releases->find()
-                ->order(['release_date' => 'DESC'])
+                ->orderBy(['release_date' => 'DESC'])
                 ->first();
             if ($previous && !empty($previous->checklist)) {
                 $template = [];
@@ -119,16 +117,14 @@ class ReleasesController extends AppController
      */
     public function edit($id = null)
     {
-        $release = $this->Releases->get($id, [
-            'contain' => [],
-        ]);
+        $release = $this->Releases->get($id);
 
         if (date('Y-m-d') >= date('Y-m-d', strtotime($release->release_date->i18nFormat('yyyy-MM-dd') . ' +1 day'))) {
             $this->Flash->error(__('You are not allowed to modify a released list! Please, submit a public PR in GitHub!'));
 
             return $this->redirect(['action' => 'index']);
         } else {
-            $this->Flash->warning(__('Changing the release acronym will break existing refering URLs!'));
+            $this->Flash->warning(__('Changing the release acronym will break existing referring URLs!'));
         }
 
         if ($this->request->is(['patch', 'post', 'put'])) {
@@ -199,7 +195,7 @@ class ReleasesController extends AppController
                 $identity = $this->request->getAttribute('identity');
                 $item['status'] = ($item['status'] ?? 'pending') === 'done' ? 'pending' : 'done';
                 $item['changed_by_id'] = $identity ? $identity->getIdentifier() : null;
-                $item['changed_at'] = FrozenTime::now()->toIso8601String();
+                $item['changed_at'] = DateTime::now()->toIso8601String();
                 $found = true;
                 break;
             }
@@ -311,6 +307,10 @@ class ReleasesController extends AppController
      */
     public function synchronize()
     {
+        // This drops and rebuilds the view the public site reads. The template uses a
+        // postLink, but nothing stopped a plain GET (or an <img src>) from firing it.
+        $this->request->allowMethod(['post']);
+
         # We will re-create the view with all submissions
         $connection = ConnectionManager::get('default');
         $database = $connection->config()['database'];

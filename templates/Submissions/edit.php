@@ -15,7 +15,7 @@
     </p>
 
     <p>
-        <i class="fa-solid fa-circle-exclamation red-stripe"></i> All input fields starting with a <strong class="red-stripe">red stripe</strong> are <strong>mandatory</strong>.
+        <i class="bi bi-exclamation-circle-fill red-stripe"></i> All input fields starting with a <strong class="red-stripe">red stripe</strong> are <strong>mandatory</strong>.
     </p>
 </div>
 
@@ -39,7 +39,7 @@
             ?>
 
             <p class="notice">
-                <i class="fa-solid fa-circle-exclamation"></i> JSON files created before the new system adoption might not be fully compatible and may require you to manually input some fields.
+                <i class="bi bi-exclamation-circle-fill"></i> JSON files created before the new system adoption might not be fully compatible and may require you to manually input some fields.
             </p>
 
             <?php

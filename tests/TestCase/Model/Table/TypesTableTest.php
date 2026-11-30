@@ -23,7 +23,7 @@ class TypesTableTest extends TestCase
      *
      * @var array
      */
-    protected $fixtures = [
+    protected array $fixtures = [
         'app.Types',
         'app.Listings',
     ];
@@ -56,7 +56,6 @@ class TypesTableTest extends TestCase
      * Test validationDefault method
      *
      * @return void
-     * @uses \App\Model\Table\TypesTable::validationDefault()
      */
     public function testValidationDefault(): void
     {
@@ -67,7 +66,6 @@ class TypesTableTest extends TestCase
      * Test buildRules method
      *
      * @return void
-     * @uses \App\Model\Table\TypesTable::buildRules()
      */
     public function testBuildRules(): void
     {

@@ -1,0 +1,20 @@
+# Uploaded submission artefacts are data, never code. Apache serves this directory
+# directly (webroot/.htaccess only rewrites paths that do not exist on disk), and the
+# upload filename comes from the client, so without this an uploaded .php would execute.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .pl .py .cgi .sh
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phps
+
+<FilesMatch "\.(php|phtml|php[0-9]|phps|pl|py|cgi|s?html?)$">
+    SetHandler default-handler
+    ForceType text/plain
+</FilesMatch>

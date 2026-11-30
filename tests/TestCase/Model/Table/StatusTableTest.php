@@ -23,7 +23,7 @@ class StatusTableTest extends TestCase
      *
      * @var array
      */
-    protected $fixtures = [
+    protected array $fixtures = [
         'app.Status',
         'app.Submissions',
     ];
@@ -56,7 +56,6 @@ class StatusTableTest extends TestCase
      * Test validationDefault method
      *
      * @return void
-     * @uses \App\Model\Table\StatusTable::validationDefault()
      */
     public function testValidationDefault(): void
     {
@@ -67,7 +66,6 @@ class StatusTableTest extends TestCase
      * Test buildRules method
      *
      * @return void
-     * @uses \App\Model\Table\StatusTable::buildRules()
      */
     public function testBuildRules(): void
     {

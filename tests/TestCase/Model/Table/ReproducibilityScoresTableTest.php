@@ -23,7 +23,7 @@ class ReproducibilityScoresTableTest extends TestCase
      *
      * @var array
      */
-    protected $fixtures = [
+    protected array $fixtures = [
         'app.ReproducibilityScores',
         'app.Questionnaires',
     ];
@@ -56,7 +56,6 @@ class ReproducibilityScoresTableTest extends TestCase
      * Test validationDefault method
      *
      * @return void
-     * @uses \App\Model\Table\ReproducibilityScoresTable::validationDefault()
      */
     public function testValidationDefault(): void
     {
@@ -67,7 +66,6 @@ class ReproducibilityScoresTableTest extends TestCase
      * Test buildRules method
      *
      * @return void
-     * @uses \App\Model\Table\ReproducibilityScoresTable::buildRules()
      */
     public function testBuildRules(): void
     {

@@ -31,9 +31,7 @@ class RecordsController extends AppController
      */
     public function view($id = null)
     {
-        $record = $this->Records->get($id, [
-            'contain' => [],
-        ]);
+        $record = $this->Records->get($id);
 
         $this->set(compact('record'));
     }
@@ -67,9 +65,7 @@ class RecordsController extends AppController
      */
     public function edit($id = null)
     {
-        $record = $this->Records->get($id, [
-            'contain' => [],
-        ]);
+        $record = $this->Records->get($id);
         if ($this->request->is(['patch', 'post', 'put'])) {
             $record = $this->Records->patchEntity($record, $this->request->getData());
             if ($this->Records->save($record)) {

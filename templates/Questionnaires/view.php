@@ -3,7 +3,7 @@
 
     <div class="both"></div>
     
-    <h3><?php echo __('REPRODUCIBILITY QUESTIONNAIRE') ?></h3>
+    <h3><?php echo __('Reproducibility questionnaire') ?></h3>
 </div>
 
 <?php echo $this->element('reproducibility-questionnaire'); ?>
@@ -65,8 +65,8 @@ echo $this->Html->script('tinymce/tinymce.min.js', [
 
                 valid = false;
             } else {
-                document.getElementById(editor.id).closest('fieldset').style.border = '#bbb solid 1px'; 
-                document.getElementById(editor.id).closest('fieldset').style.color = '#454545';               
+                document.getElementById(editor.id).closest('fieldset').style.border = '#e6e6e6 solid 1px'; 
+                document.getElementById(editor.id).closest('fieldset').style.color = '#222';               
             }
         });
 

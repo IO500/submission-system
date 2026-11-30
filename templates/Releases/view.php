@@ -21,7 +21,7 @@
             <div class="related">
                 <h2><?php echo __('Lists') ?></h2>
 
-                <p>You can visualize or create the following lists for the <?php echo $release->acronym; ?> release:</p>
+                <p>You can visualize or create the following lists for the <?php echo h($release->acronym); ?> release:</p>
 
                 <div class="list-buttons">
                     <?php
@@ -89,17 +89,19 @@
                 <?php if (!empty($release->submissions)) { ?>
                 <div class="table-responsive">
                     <table class="tb">
-                        <tr>
-                            <th class="tb-id"><?php echo __('ID') ?></th>
-                            <th class="tb-text"><?php echo __('System') ?></th>
-                            <th class="tb-text"><?php echo __('Institution') ?></th>
-                            <th class="tb-text"><?php echo __('Filesystem') ?></th>
-                            <th class="tb-text"><?php echo __('Type') ?></th>
-                            <th><?php echo __('Nodes') ?></th>
-                            <th class="tb-number"><?php echo __('Score') ?></th>
-                            <th class="tb-center"><?php echo __('Status') ?></th>
-                            <th class="tb-actions"><?php echo __('Actions') ?></th>
-                        </tr>
+                        <thead>
+                            <tr>
+                                <th class="tb-id"><?php echo __('ID') ?></th>
+                                <th class="tb-text"><?php echo __('System') ?></th>
+                                <th class="tb-text"><?php echo __('Institution') ?></th>
+                                <th class="tb-text"><?php echo __('Filesystem') ?></th>
+                                <th class="tb-text"><?php echo __('Type') ?></th>
+                                <th><?php echo __('Nodes') ?></th>
+                                <th class="tb-number"><?php echo __('Score') ?></th>
+                                <th class="tb-center"><?php echo __('Status') ?></th>
+                                <th class="tb-actions"><?php echo __('Actions') ?></th>
+                            </tr>
+                        </thead>
                         <?php foreach ($release->submissions as $submission) { ?>
                         <tr>
                             <td class="tb-id"><?php echo h($submission->id) ?></td>
@@ -113,14 +115,14 @@
                                 <strong class="status status-<?php echo h($submission->status->id) ?>"><?php echo h($submission->status->name) ?></strong>
                             </td>
                             <td class="tb-actions">
-                                <?php echo $this->Html->link('<i class="fas fa-eye"></i>', ['controller' => 'Submissions', 'action' => 'view', $submission->id], ['escape' => false]) ?>
+                                <?php echo $this->Html->link('<i class="bi bi-eye"></i>', ['controller' => 'Submissions', 'action' => 'view', $submission->id], ['escape' => false]) ?>
                             </td>
                         </tr>
                         <?php } ?>
                     </table>
                 </div>
                 <?php } else { ?>
-                <p class="gray">No new submissions were found for the <?php echo $release->acronym; ?> release. Please, check back again soon!</p>
+                <p class="gray">No new submissions were found for the <?php echo h($release->acronym); ?> release. Check back again soon.</p>
                 <?php } ?>
             </div>
         </div>

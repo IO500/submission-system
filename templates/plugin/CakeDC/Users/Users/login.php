@@ -1,5 +1,11 @@
 <?php
+/**
+ * @var \App\View\AppView $this
+ */
 use Cake\Core\Configure;
+
+$registrationActive = Configure::read('Users.Registration.active');
+$emailRequired = Configure::read('Users.Email.required');
 ?>
 
 <div class="users form">
@@ -23,29 +29,27 @@ use Cake\Core\Configure;
                 'checked' => Configure::read('Users.RememberMe.checked')
             ]);
         }
-
-        $registrationActive = Configure::read('Users.Registration.active');
         ?>
 
         <div class="form-buttons">
-            <?php 
-            if ($registrationActive) {
-                echo $this->Html->link(__d('cake_d_c/users', 'REGISTER'), ['action' => 'register'], ['class' => 'button']);
-            }
-
-            if (Configure::read('Users.Email.required')) {
-                echo $this->Html->link(__d('cake_d_c/users', 'RESEND TOKEN'), ['action' => 'resendTokenValidation'], ['class' => 'button']);
-            }
-
-            if (Configure::read('Users.Email.required')) {
-                echo $this->Html->link(__d('cake_d_c/users', 'RESET PASSWORD'), ['action' => 'requestResetPassword'], ['class' => 'button']);
-            }
-
-            // echo implode(' ', $this->User->socialLoginList());
-
-            echo $this->Form->button(__d('cake_d_c/users', 'LOGIN'));
-            ?>
+            <?php echo $this->Form->button(__d('cake_d_c/users', 'Log in')) ?>
         </div>
     </fieldset>
     <?php echo $this->Form->end() ?>
+
+    <?php
+    // Navigation, not actions: as buttons these outranked the one thing the page is for,
+    // and four of them across a 480px card always wrapped to a second row.
+    $alt = [];
+    if ($registrationActive) {
+        $alt[] = $this->Html->link(__d('cake_d_c/users', 'Create an account'), ['action' => 'register']);
+    }
+    if ($emailRequired) {
+        $alt[] = $this->Html->link(__d('cake_d_c/users', 'Forgot your password?'), ['action' => 'requestResetPassword']);
+        $alt[] = $this->Html->link(__d('cake_d_c/users', 'Resend activation email'), ['action' => 'resendTokenValidation']);
+    }
+    if ($alt) {
+        echo '<p class="form-alt">' . implode('<span aria-hidden="true">&middot;</span>', $alt) . '</p>';
+    }
+    ?>
 </div>

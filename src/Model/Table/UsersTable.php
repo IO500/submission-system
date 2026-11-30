@@ -7,7 +7,7 @@ use Cake\Core\Configure;
 use Cake\Database\Schema\TableSchemaInterface;
 use Cake\Datasource\EntityInterface;
 use Cake\Event\EventInterface;
-use Cake\ORM\Query;
+use Cake\ORM\Query\SelectQuery;
 use Cake\ORM\RulesChecker;
 
 /**
@@ -75,7 +75,7 @@ class UsersTable extends \CakeDC\Users\Model\Table\UsersTable
     // beforeFind – rewrite WHERE email = 'plain@text' → WHERE email_hash = hmac
     // -------------------------------------------------------------------------
 
-    public function beforeFind(EventInterface $event, Query $query, \ArrayObject $options, bool $primary): void
+    public function beforeFind(EventInterface $event, SelectQuery $query, \ArrayObject $options, bool $primary): void
     {
         $where = $query->clause('where');
         if ($where === null) {

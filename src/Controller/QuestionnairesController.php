@@ -20,15 +20,12 @@ class QuestionnairesController extends AppController
     {
         $userID = $this->getRequest()->getAttribute('identity')['id'] ?? null;
 
-        $submission = $this->Questionnaires->Submissions->get($submission_id, [
-            'contain' => [
-                'Releases',
-                'Listings',
-                'Questionnaires',
-            ],
-            'conditions' => [
-                'Submissions.user_id' => $userID
-            ]
+        $submission = $this->Questionnaires->Submissions->get($submission_id, contain: [
+            'Releases',
+            'Listings',
+            'Questionnaires',
+        ], conditions: [
+            'Submissions.user_id' => $userID
         ]);
 
         // Only allow submissions that are 'new' to be modified. Once released, they should follow the GitHub PR flow.
@@ -69,12 +66,10 @@ class QuestionnairesController extends AppController
      */
     public function fill($submission_id)
     {
-        $submission = $this->Questionnaires->Submissions->get($submission_id, [
-            'contain' => [
-                'Releases',
-                'Listings',
-                'Questionnaires',
-            ],
+        $submission = $this->Questionnaires->Submissions->get($submission_id, contain: [
+            'Releases',
+            'Listings',
+            'Questionnaires',
         ]);
 
         if ($submission->questionnaire) {
@@ -112,15 +107,12 @@ class QuestionnairesController extends AppController
      */
     public function update($submission_id = null)
     {
-        $submission = $this->Questionnaires->Submissions->get($submission_id, [
-            'contain' => [
-                'Releases',
-                'Listings',
-                'Questionnaires',
-            ],
-            'conditions' => [
-                'Submissions.id' => $submission_id
-            ],
+        $submission = $this->Questionnaires->Submissions->get($submission_id, contain: [
+            'Releases',
+            'Listings',
+            'Questionnaires',
+        ], conditions: [
+            'Submissions.id' => $submission_id
         ]);
 
         $questionnaire = $this->Questionnaires->get($submission->questionnaire->id);
@@ -153,16 +145,13 @@ class QuestionnairesController extends AppController
     {
         $userID = $this->getRequest()->getAttribute('identity')['id'] ?? null;
 
-        $submission = $this->Questionnaires->Submissions->get($submission_id, [
-            'contain' => [
-                'Releases',
-                'Listings',
-                'Questionnaires',
-            ],
-            'conditions' => [
-                'Submissions.id' => $submission_id,
-                'Submissions.user_id' => $userID,
-            ],
+        $submission = $this->Questionnaires->Submissions->get($submission_id, contain: [
+            'Releases',
+            'Listings',
+            'Questionnaires',
+        ], conditions: [
+            'Submissions.id' => $submission_id,
+            'Submissions.user_id' => $userID,
         ]);
 
         $questionnaire = $this->Questionnaires->get($submission->questionnaire->id);
@@ -198,15 +187,12 @@ class QuestionnairesController extends AppController
      */
     public function view($submission_id = null)
     {
-        $submission = $this->Questionnaires->Submissions->get($submission_id, [
-            'contain' => [
-                'Releases',
-                'Listings',
-                'Questionnaires',
-            ],
-            'conditions' => [
-                'Submissions.id' => $submission_id,
-            ],
+        $submission = $this->Questionnaires->Submissions->get($submission_id, contain: [
+            'Releases',
+            'Listings',
+            'Questionnaires',
+        ], conditions: [
+            'Submissions.id' => $submission_id,
         ]);
 
         if (!$submission->questionnaire) {

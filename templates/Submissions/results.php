@@ -17,7 +17,7 @@
 </ul>
 
 <div class="submissions index content">
-    <h2><?php echo __('BENCHMARK RESULTS') ?></h2>
+    <h2><?php echo __('Benchmark results') ?></h2>
 
     <div class="both"></div>
     
@@ -26,7 +26,7 @@
     </p>
 
     <p>
-        <i class="fa-solid fa-circle-exclamation red-stripe"></i> All input fields are <strong>mandatory</strong>.
+        <i class="bi bi-exclamation-circle-fill red-stripe"></i> All input fields are <strong>mandatory</strong>.
     </p>
 </div>
 
@@ -48,7 +48,7 @@
                 ?>
 
                 <?php if ($submission->result_tar && is_file(ROOT . DS . $submission->result_tar_dir . $submission->result_tar)) { ?>
-                <span><?php echo $submission->result_tar; ?> (<?php echo $submission->result_tar_size; ?> bytes) <i class="md5">MD5 [<?php echo md5_file(ROOT . DS . $submission->result_tar_dir . $submission->result_tar); ?>]</i></span>
+                <span><?php echo h($submission->result_tar); ?> (<?php echo h($submission->result_tar_size); ?> bytes) <i class="md5">MD5 [<?php echo md5_file(ROOT . DS . $submission->result_tar_dir . $submission->result_tar); ?>]</i></span>
                 <?php } ?>
 
                 <?php
@@ -59,7 +59,7 @@
                 ?>
 
                 <?php if ($submission->job_script && is_file(ROOT . DS . $submission->job_script_dir . $submission->job_script)) { ?>
-                <span><?php echo $submission->job_script; ?> (<?php echo $submission->job_script_size; ?> bytes) <i class="md5">MD5 [<?php echo md5_file(ROOT . DS . $submission->job_script_dir . $submission->job_script); ?>]</i></span>
+                <span><?php echo h($submission->job_script); ?> (<?php echo h($submission->job_script_size); ?> bytes) <i class="md5">MD5 [<?php echo md5_file(ROOT . DS . $submission->job_script_dir . $submission->job_script); ?>]</i></span>
                 <?php } ?>
 
                 <?php
@@ -70,7 +70,7 @@
                 ?>
 
                 <?php if ($submission->job_output && is_file(ROOT . DS . $submission->job_output_dir . $submission->job_output)) { ?>
-                <span><?php echo $submission->job_output; ?> (<?php echo $submission->job_output_size; ?> bytes) <i class="md5">MD5 [<?php echo md5_file(ROOT . DS . $submission->job_output_dir . $submission->job_output); ?>]</i></span>
+                <span><?php echo h($submission->job_output); ?> (<?php echo h($submission->job_output_size); ?> bytes) <i class="md5">MD5 [<?php echo md5_file(ROOT . DS . $submission->job_output_dir . $submission->job_output); ?>]</i></span>
                 <?php } ?>
             </fieldset>
         </div>

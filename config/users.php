@@ -19,10 +19,16 @@ $config = [
         // Controller used to manage users plugin features & actions
         'controller' => 'CakeDC/Users.Users',
         // Password Hasher
-        'passwordHasher' => '\Cake\Auth\DefaultPasswordHasher',
+        'passwordHasher' => \Authentication\PasswordHasher\DefaultPasswordHasher::class,
         'middlewareQueueLoader' => \CakeDC\Users\Loader\MiddlewareQueueLoader::class,
         // token expiration, 1 hour
         'Token' => ['expiration' => 3600],
+        'Login' => [
+            // cakedc/users 16 writes `users.last_login` on every successful login.
+            // This schema has no such column (added upstream in v10), and adding it
+            // is a DDL change on the shared production DB — keep the write off.
+            'updateLastLogin' => false,
+        ],
         'Email' => [
             // determines if the user should include email
             'required' => true,
@@ -107,16 +113,13 @@ $config = [
         'digits' => 6,
         // The number of seconds a code will be valid
         'period' => 30,
-        // The algorithm used
-        'algorithm' => 'sha1',
-        // QR-code provider (more on this later)
-        'qrcodeprovider' => null,
+        // The algorithm used (robthree/twofactorauth v3 requires the enum, not a string)
+        'algorithm' => \RobThree\Auth\Algorithm::Sha1,
+        // QR-code provider: v3 requires a non-null IQRCodeProvider. Endroid renders
+        // locally, so the TOTP secret is never sent to a third-party QR service.
+        'qrcodeprovider' => new \RobThree\Auth\Providers\Qr\EndroidQrCodeProvider(),
         // Random Number Generator provider (more on this later)
         'rngprovider' => null
-    ],
-    'U2f' => [
-        'enabled' => false,
-        'checker' => \CakeDC\Auth\Authentication\DefaultU2fAuthenticationChecker::class,
     ],
     // default configuration used to auto-load the Auth Component, override to change the way Auth works
     'Auth' => [
@@ -198,13 +201,12 @@ $config = [
         'AuthorizationMiddleware' => [
             'unauthorizedHandler' => [
                 'className' => 'CakeDC/Users.DefaultRedirect',
-                'url' =>  function($request, $options) {
-                    $url = '/login';
-
-                    return $url;
-                },
+                // No 'url' override: the handler's own default is the CakeDC login route as
+                // an array, which Router::url() resolves against the base path (a hardcoded
+                // '/login' 404s under /submission-system) and which also appends
+                // ?redirect=<intended page> so login returns you where you were going.
                 'flash' => [
-                    'message' => 'Sorry, you are not authorized to do that!',
+                    'message' => 'Please log in to continue.',
                     'key' => 'flash',
                     'element' => 'flash/error',
                     'params' => [],
@@ -215,9 +217,12 @@ $config = [
             'enabled' => true,
         ],
         'RbacPolicy' => [],
-        'PasswordRehash' => [
-            'identifiers' => ['Password'],
-        ]
+        // `PasswordRehash.identifiers` is the pre-v16 form and no longer resolves: the
+        // identifier now lives inside the authenticator, so it logged "identifier Password
+        // not found" on every login and no password was ever rehashed. v16's own default,
+        // `PasswordRehash.authenticators => ['Form' => 'Authentication.Password']`, matches
+        // the Form identifier configured in Application::pluginBootstrap() and is used
+        // instead.
     ],
     'OAuth' => [
         'providers' => [

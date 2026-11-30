@@ -12,16 +12,22 @@ use Cake\Datasource\ConnectionManager;
 /**
  * bin/cake migrate_production_flag
  *
- * Backfills information_production on existing submissions.
+ * Backfills information_production on existing submissions by combining the
+ * two signals that define a production system:
  *
- * For historical data the most reliable signal is list membership: any
- * submission that appears in a "Production" or "10 Node Production" list
- * (across all releases / BoFs) is a production system. Reading the stored
- * JSON files is unreliable here because most of them are no longer on disk.
+ *   1. List membership (authoritative, always available): any submission that
+ *      appears in a "Production" or "10 Node Production" list, across all
+ *      releases / BoFs, is production.
+ *   2. The submission's own JSON (StorageSystem "usage" attribute): only for
+ *      NEW submissions — those in no list yet AND submitted after the last
+ *      released list — i.e. candidates for the upcoming release. This catches
+ *      production submissions made before submission-time flagging was
+ *      deployed, without re-reading old rejected/invalid orphans from past
+ *      cycles that were never listed.
  *
- * New submissions get information_production set directly from the JSON
- * (StorageSystem "usage" attribute) at submission time, so they do not need
- * this command.
+ * Historical submissions (already in some list) are left entirely to signal 1;
+ * their JSON is never read. The command only ever SETS the flag to 1 — it never
+ * downgrades an existing value, so it is safe to re-run.
  */
 class MigrateProductionFlagCommand extends Command
 {
@@ -40,14 +46,14 @@ class MigrateProductionFlagCommand extends Command
     protected function buildOptionParser(ConsoleOptionParser $parser): ConsoleOptionParser
     {
         $parser->setDescription(
-            'Backfill information_production for existing submissions based on ' .
-            'membership in Production / 10 Node Production lists.'
+            'Backfill information_production from production-list membership and ' .
+            'each submission\'s stored JSON (StorageSystem usage).'
         );
 
         $parser->addOption('dry-run', [
             'boolean' => true,
             'default' => false,
-            'help'    => 'Print what would be updated without writing to the database.',
+            'help'    => 'Print what would change without writing to the database.',
         ]);
 
         return $parser;
@@ -64,9 +70,96 @@ class MigrateProductionFlagCommand extends Command
         /** @var \Cake\Database\Connection $db */
         $db = ConnectionManager::get('default');
 
+        // Signal 1: submissions that appear in any production list.
+        $inProductionList = $this->fetchProductionListMembers($db);
+        $io->out(count($inProductionList) . ' submission(s) belong to a production list.');
+
+        // Submissions already in any list at all are "historical" — handled by
+        // signal 1 only. Everything else is a new/pending submission we may need
+        // to flag from its JSON.
+        $inAnyList = $this->fetchAllListMembers($db);
+
+        // Only submissions newer than the last released list are candidates for
+        // the JSON pass — i.e. submissions for the upcoming release. This keeps
+        // us from re-reading old orphans from past cycles.
+        $cutoff = $this->lastReleasedListDate($db);
+        $io->out('New-submission cutoff (last released list): ' . ($cutoff ?? '(none)'));
+
+        // Walk every submission and collect the ones to flag as production.
+        // We only ever set the flag to 1, so we look only at rows currently 0.
+        $submissions = $db->execute(
+            'SELECT id, information_submission_date FROM submissions ' .
+            'WHERE information_production = 0 ORDER BY id ASC'
+        )->fetchAll('assoc');
+
+        $toOne   = [];  // ids to set 1
+        $byList  = 0;   // flagged via list membership
+        $byJson  = 0;   // flagged via JSON usage (new submissions only)
+        $skipped = 0;   // new submissions checked but not production / no JSON
+
+        foreach ($submissions as $row) {
+            $id = (int)$row['id'];
+
+            if (isset($inProductionList[$id])) {
+                $toOne[] = $id;
+                $byList++;
+                continue;
+            }
+
+            // Only check the JSON for NEW submissions: in no list yet AND
+            // submitted after the last released list.
+            if (isset($inAnyList[$id])) {
+                continue;
+            }
+
+            $subDate = (string)$row['information_submission_date'];
+            if ($cutoff !== null && $subDate <= $cutoff) {
+                continue;
+            }
+
+            if ($this->jsonUsage($id) === 'production') {
+                $toOne[] = $id;
+                $byJson++;
+            } else {
+                $skipped++;
+            }
+        }
+
+        $io->out(sprintf(
+            'To flag: %d (by list: %d, by JSON usage of new submissions: %d). New checked but not production: %d.',
+            count($toOne),
+            $byList,
+            $byJson,
+            $skipped
+        ));
+
+        if ($toOne) {
+            $io->verbose('  -> set 1: ' . implode(', ', $toOne));
+        }
+
+        if ($dryRun) {
+            $io->out('Dry-run complete — no changes written.');
+
+            return self::CODE_SUCCESS;
+        }
+
+        if ($toOne) {
+            $this->bulkUpdate($db, $toOne, 1);
+        }
+
+        $io->out('Done. Flagged ' . count($toOne) . ' submission(s) as production.');
+
+        return self::CODE_SUCCESS;
+    }
+
+    /**
+     * @return array<int,bool> Map of submission_id => true for every submission
+     *                         in a production / 10-node-production list.
+     */
+    private function fetchProductionListMembers(\Cake\Database\Connection $db): array
+    {
         $placeholders = implode(',', array_fill(0, count(self::PRODUCTION_TYPE_URLS), '?'));
 
-        // Submissions that appear in any production / 10-node-production list.
         $rows = $db->execute(
             'SELECT DISTINCT ls.submission_id AS id ' .
             'FROM listings_submissions ls ' .
@@ -76,35 +169,110 @@ class MigrateProductionFlagCommand extends Command
             self::PRODUCTION_TYPE_URLS
         )->fetchAll('assoc');
 
-        $productionIds = array_map(static fn ($r) => (int)$r['id'], $rows);
-
-        $io->out(count($productionIds) . ' submission(s) belong to a production list.');
-
-        if (empty($productionIds)) {
-            $io->out('Nothing to update.');
-
-            return self::CODE_SUCCESS;
+        $members = [];
+        foreach ($rows as $r) {
+            $members[(int)$r['id']] = true;
         }
 
-        if ($dryRun) {
-            $io->verbose('Would set information_production=1 for IDs: ' . implode(', ', $productionIds));
-            $io->out('Dry-run complete — no changes written.');
+        return $members;
+    }
 
-            return self::CODE_SUCCESS;
+    /**
+     * The release_date of the most recently released list (a release that has
+     * listings and whose date is in the past). Submissions after this date are
+     * candidates for the upcoming, not-yet-released list.
+     *
+     * @return string|null 'YYYY-MM-DD', or null if no released list exists.
+     */
+    private function lastReleasedListDate(\Cake\Database\Connection $db): ?string
+    {
+        $row = $db->execute(
+            'SELECT MAX(r.release_date) AS d ' .
+            'FROM releases r JOIN listings l ON l.release_id = r.id ' .
+            'WHERE r.release_date < CURDATE()'
+        )->fetch('assoc');
+
+        return $row && $row['d'] !== null ? (string)$row['d'] : null;
+    }
+
+    /**
+     * @return array<int,bool> Map of submission_id => true for every submission
+     *                         that belongs to any list (i.e. is not brand new).
+     */
+    private function fetchAllListMembers(\Cake\Database\Connection $db): array
+    {
+        $rows = $db->execute(
+            'SELECT DISTINCT submission_id AS id FROM listings_submissions'
+        )->fetchAll('assoc');
+
+        $members = [];
+        foreach ($rows as $r) {
+            $members[(int)$r['id']] = true;
         }
 
-        // Reset, then flag the production submissions so the column reflects
-        // current list membership exactly.
-        $db->execute('UPDATE submissions SET information_production = 0');
+        return $members;
+    }
 
-        $idPlaceholders = implode(',', array_fill(0, count($productionIds), '?'));
+    /**
+     * Read the StorageSystem "usage" attribute from a submission's JSON file.
+     *
+     * @return string|null The usage value, or null if the file is missing or
+     *                      unparseable, or has no StorageSystem node.
+     */
+    private function jsonUsage(int $id): ?string
+    {
+        $file = ROOT . DS . 'webroot' . DS . 'files' . DS . 'submissions' . DS . $id . '.json';
+
+        if (!file_exists($file)) {
+            return null;
+        }
+
+        $json = json_decode((string)file_get_contents($file), true);
+
+        if (!is_array($json)) {
+            return null;
+        }
+
+        $storageSystem = $this->findInformation($json, 'type', 'STORAGESYSTEM');
+
+        if ($storageSystem === null) {
+            return null;
+        }
+
+        return $storageSystem['att']['usage'] ?? null;
+    }
+
+    /**
+     * @param array<int> $ids
+     */
+    private function bulkUpdate(\Cake\Database\Connection $db, array $ids, int $value): void
+    {
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
         $db->execute(
-            "UPDATE submissions SET information_production = 1 WHERE id IN ({$idPlaceholders})",
-            $productionIds
+            "UPDATE submissions SET information_production = ? WHERE id IN ({$placeholders})",
+            array_merge([$value], $ids)
+        );
+    }
+
+    /**
+     * Recursively search $array for an element where $key === $value
+     * (case-insensitive) and return the array node that contains it.
+     * Mirrors SubmissionsController::find_information().
+     */
+    private function findInformation(array $array, string $key, string $value): ?array
+    {
+        $iterator = new \RecursiveArrayIterator($array);
+        $recursive = new \RecursiveIteratorIterator(
+            $iterator,
+            \RecursiveIteratorIterator::SELF_FIRST
         );
 
-        $io->out('Done. Flagged ' . count($productionIds) . ' submission(s) as production.');
+        foreach ($recursive as $k => $v) {
+            if ($k === $key && strtolower((string)$v) === strtolower($value)) {
+                return $recursive->getSubIterator($recursive->getDepth() - 1)->current();
+            }
+        }
 
-        return self::CODE_SUCCESS;
+        return null;
     }
 }

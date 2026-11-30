@@ -9,8 +9,6 @@ use Cake\TestSuite\TestCase;
 
 /**
  * App\Controller\ListIsc2110nodeController Test Case
- *
- * @uses \App\Controller\ListIsc2110nodeController
  */
 class ListIsc2110nodeControllerTest extends TestCase
 {
@@ -21,7 +19,7 @@ class ListIsc2110nodeControllerTest extends TestCase
      *
      * @var array
      */
-    protected $fixtures = [
+    protected array $fixtures = [
         'app.ListIsc2110node',
     ];
 
@@ -29,7 +27,6 @@ class ListIsc2110nodeControllerTest extends TestCase
      * Test index method
      *
      * @return void
-     * @uses \App\Controller\ListIsc2110nodeController::index()
      */
     public function testIndex(): void
     {
@@ -40,7 +37,6 @@ class ListIsc2110nodeControllerTest extends TestCase
      * Test view method
      *
      * @return void
-     * @uses \App\Controller\ListIsc2110nodeController::view()
      */
     public function testView(): void
     {
@@ -51,7 +47,6 @@ class ListIsc2110nodeControllerTest extends TestCase
      * Test add method
      *
      * @return void
-     * @uses \App\Controller\ListIsc2110nodeController::add()
      */
     public function testAdd(): void
     {
@@ -62,7 +57,6 @@ class ListIsc2110nodeControllerTest extends TestCase
      * Test edit method
      *
      * @return void
-     * @uses \App\Controller\ListIsc2110nodeController::edit()
      */
     public function testEdit(): void
     {
@@ -73,7 +67,6 @@ class ListIsc2110nodeControllerTest extends TestCase
      * Test delete method
      *
      * @return void
-     * @uses \App\Controller\ListIsc2110nodeController::delete()
      */
     public function testDelete(): void
     {

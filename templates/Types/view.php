@@ -24,20 +24,22 @@
                 <?php if (!empty($type->listings)) { ?>
                 <div class="table-responsive">
                     <table class="tb">
-                        <tr>
-                            <th class="tb-id"><?php echo __('ID') ?></th>
-                            <th><?php echo __('Type') ?></th>
-                            <th><?php echo __('Release') ?></th>
-                            <th class="tb-actions"><?php echo __('Actions') ?></th>
-                        </tr>
+                        <thead>
+                            <tr>
+                                <th class="tb-id"><?php echo __('ID') ?></th>
+                                <th><?php echo __('Type') ?></th>
+                                <th><?php echo __('Release') ?></th>
+                                <th class="tb-actions"><?php echo __('Actions') ?></th>
+                            </tr>
+                        </thead>
                         <?php foreach ($type->listings as $listings) { ?>
                         <tr>
                             <td class="tb-id"><?php echo h($listings->id) ?></td>
                             <td><?php echo h($listings->type->name) ?></td>
                             <td><?php echo h($listings->release->acronym) ?></td>
                             <td class="tb-actions">
-                                <?php echo $this->AuthLink->link('<i class="fas fa-eye"></i>', ['controller' => 'Listings', 'action' => 'view', $listings->id], ['escape' => false]) ?>
-                                <?php echo $this->AuthLink->link('<i class="fas fa-highlighter"></i>', ['controller' => 'Listings', 'action' => 'edit', $listings->id], ['escape' => false]) ?>
+                                <?php echo $this->AuthLink->link('<i class="bi bi-eye"></i>', ['controller' => 'Listings', 'action' => 'view', $listings->id], ['escape' => false]) ?>
+                                <?php echo $this->AuthLink->link('<i class="bi bi-pencil-square"></i>', ['controller' => 'Listings', 'action' => 'edit', $listings->id], ['escape' => false]) ?>
                             </td>
                         </tr>
                         <?php } ?>

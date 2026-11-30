@@ -34,7 +34,7 @@ $totalRows = count($existing) + $blankRows;
                             <tr draggable="true" class="checklist-row">
                                 <td>
                                     <div class="checklist-row-cell">
-                                        <span class="drag-handle" title="<?php echo __('Drag to reorder') ?>"><i class="fa-solid fa-arrows-up-down"></i></span>
+                                        <span class="drag-handle" title="<?php echo __('Drag to reorder') ?>"><i class="bi bi-arrow-down-up"></i></span>
                                         <?php echo $this->Form->text("items.{$i}.label", ['value' => $item['label'] ?? '', 'class' => 'checklist-label-input']) ?>
                                     </div>
                                     <?php echo $this->Form->hidden("items.{$i}.position", ['value' => $i, 'class' => 'item-position']) ?>
@@ -51,7 +51,7 @@ $totalRows = count($existing) + $blankRows;
                             <tr draggable="true" class="checklist-row">
                                 <td>
                                     <div class="checklist-row-cell">
-                                        <span class="drag-handle" title="<?php echo __('Drag to reorder') ?>"><i class="fa-solid fa-arrows-up-down"></i></span>
+                                        <span class="drag-handle" title="<?php echo __('Drag to reorder') ?>"><i class="bi bi-arrow-down-up"></i></span>
                                         <?php echo $this->Form->text("items.{$i}.label", ['value' => '', 'placeholder' => __('New item label'), 'class' => 'checklist-label-input']) ?>
                                     </div>
                                     <?php echo $this->Form->hidden("items.{$i}.position", ['value' => $i, 'class' => 'item-position']) ?>
@@ -65,9 +65,9 @@ $totalRows = count($existing) + $blankRows;
                 </table>
 
                 <div class="form-buttons">
-                    <button type="button" id="add-checklist-row"><?php echo __('ADD ROW') ?></button>
-                    <?php echo $this->Form->button(__('SAVE')) ?>
-                    <?php echo $this->Html->link(__('CANCEL'), ['action' => 'checklist', $release->id], ['class' => 'button']) ?>
+                    <button type="button" id="add-checklist-row"><?php echo __('Add row') ?></button>
+                    <?php echo $this->Form->button(__('Save')) ?>
+                    <?php echo $this->Html->link(__('Cancel'), ['action' => 'checklist', $release->id], ['class' => 'button']) ?>
                 </div>
             </fieldset>
 
@@ -130,7 +130,7 @@ $totalRows = count($existing) + $blankRows;
             tr.innerHTML =
                 '<td>' +
                     '<div class="checklist-row-cell">' +
-                        '<span class="drag-handle" title="<?php echo __('Drag to reorder') ?>"><i class="fa-solid fa-arrows-up-down"></i></span>' +
+                        '<span class="drag-handle" title="<?php echo __('Drag to reorder') ?>"><i class="bi bi-arrow-down-up"></i></span>' +
                         '<input type="text" class="checklist-label-input" name="items[' + i + '][label]" placeholder="<?php echo __('New item label') ?>" value="">' +
                     '</div>' +
                     '<input type="hidden" name="items[' + i + '][position]" value="' + i + '" class="item-position">' +

@@ -1,14 +1,16 @@
 <div class="submissions index content">
-    <h2><?php echo __('RELEASES') ?></h2>
-
-    <div class="submissions-action">
-        <?php
-        if ($next_release->release_date->i18nFormat('yyyy-MM-dd') <= date('Y-m-d')) {
-        echo $this->AuthLink->postLink(__('SYNCHRONIZE'), ['action' => 'synchronize'], ['confirm' => __('You are about to release the latest IO500 list to the PRODUCTION website. This will make the results public! Are you absolutely sure ou want to proceed?'), 'class' => 'button synchronize float-right']);
-        }
-        echo $this->AuthLink->link(__('NEW'), ['action' => 'add'], ['class' => 'button float-right']);
-        ?>
+    <div class="submissions-header">
+        <h2><?php echo __('Releases') ?></h2>
+        <div class="submissions-action">
+            <?php
+            if ($next_release?->release_date && $next_release->release_date->i18nFormat('yyyy-MM-dd') <= date('Y-m-d')) {
+            echo $this->AuthLink->postLink(__('Synchronize'), ['action' => 'synchronize'], ['confirm' => __('You are about to release the latest IO500 list to the PRODUCTION website. This will make the results public! Are you absolutely sure ou want to proceed?'), 'class' => 'button synchronize']);
+            }
+            echo $this->AuthLink->link(__('New'), ['action' => 'add'], ['class' => 'button']);
+            ?>
+        </div>
     </div>
+
 
     <div class="table-responsive">
         <table class="tb">
@@ -26,7 +28,9 @@
                 <tr>
                     <td class="tb-id"><?php echo $this->Number->format($release->id) ?></td>
                     <td><?php echo h($release->acronym) ?></td>
-                    <td><?php echo h($release->release_date) ?></td>
+                    <td><?php echo $release->release_date
+                        ? '<span class="date">' . h($release->release_date->i18nFormat('yyyy-MM-dd')) . '</span>'
+                        : '&mdash;' ?></td>
                     <td class="tb-checklist">
                         <?php
                         $items = $release->checklist ?? [];
@@ -45,9 +49,9 @@
                         ?>
                     </td>
                     <td class="tb-actions">
-                        <?php echo $this->AuthLink->link('<i class="fas fa-eye"></i>', ['action' => 'view', $release->id], ['escape' => false]) ?>
-                        <?php echo $this->AuthLink->link('<i class="fas fa-highlighter"></i>', ['action' => 'edit', $release->id], ['escape' => false]) ?>
-                        <?php echo $this->AuthLink->link('<i class="fas fa-list-check"></i>', ['action' => 'checklist', $release->id], ['escape' => false]) ?>
+                        <?php echo $this->AuthLink->link('<i class="bi bi-eye"></i>', ['action' => 'view', $release->id], ['escape' => false]) ?>
+                        <?php echo $this->AuthLink->link('<i class="bi bi-pencil-square"></i>', ['action' => 'edit', $release->id], ['escape' => false]) ?>
+                        <?php echo $this->AuthLink->link('<i class="bi bi-list-check"></i>', ['action' => 'checklist', $release->id], ['escape' => false]) ?>
                     </td>
                 </tr>
                 <?php } ?>

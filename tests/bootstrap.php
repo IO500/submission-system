@@ -15,9 +15,11 @@ declare(strict_types=1);
  * @license   https://opensource.org/licenses/mit-license.php MIT License
  */
 
+use Cake\Cache\Cache;
 use Cake\Core\Configure;
 use Cake\Datasource\ConnectionManager;
-use Migrations\TestSuite\Migrator;
+use Cake\TestSuite\ConnectionHelper;
+use Cake\TestSuite\Fixture\SchemaLoader;
 
 /**
  * Test runner bootstrap.
@@ -52,14 +54,46 @@ ConnectionManager::alias('test_debug_kit', 'debug_kit');
 // has been written to.
 session_id('cli');
 
-// Use migrations to build test database schema.
-//
-// Will rebuild the database if the migration state differs
-// from the migration history in files.
-//
-// If you are not using CakePHP's migrations you can
-// hook into your migration tool of choice here or
-// load schema from a SQL dump file with
-// use Cake\TestSuite\Fixture\SchemaLoader;
-// (new SchemaLoader())->loadSqlFiles('./tests/schema.sql', 'test');
-(new Migrator())->run();
+// The suite drops, recreates and truncates tables, so it must only ever run against a
+// throwaway local database (bin/test-db.sh). Build the `test` connection from
+// DATABASE_TEST_URL alone - never from config/app_local.php, whose `default` points at the
+// shared production server - and refuse anything that is not local and named
+// io500_sub_test_local. This runs before SchemaLoader below and before any fixture
+// touches a table.
+$testUrl = getenv('DATABASE_TEST_URL');
+if (!$testUrl) {
+    fwrite(STDERR, "DATABASE_TEST_URL is not set. Start the local test database with bin/test-db.sh up and run:\n"
+        . "  DATABASE_TEST_URL=mysql://io500:io500@127.0.0.1:33307/io500_sub_test_local composer test\n");
+    exit(1);
+}
+ConnectionManager::drop('test');
+ConnectionManager::setConfig('test', ['url' => $testUrl]);
+$testConfig = ConnectionManager::getConfig('test');
+if (
+    !in_array($testConfig['host'] ?? '', ['localhost', '127.0.0.1', '::1'], true)
+    || ($testConfig['database'] ?? '') !== 'io500_sub_test_local'
+) {
+    fwrite(STDERR, sprintf(
+        "Refusing to run tests against %s/%s: the test database must be local and named io500_sub_test_local.\n",
+        $testConfig['host'] ?? '?',
+        $testConfig['database'] ?? '?',
+    ));
+    exit(1);
+}
+
+// Let PHPUnit handle PHP errors and deprecations: it only installs its own handler when
+// none is set, and the app's ErrorTrap (config/bootstrap.php) would otherwise print every
+// warning as a full stack trace, burying the test results.
+restore_error_handler();
+
+// Belt and braces: PHPUnitExtension (phpunit.xml.dist) does this too, but aliasing here
+// means even a script that only requires this bootstrap cannot reach the shared server.
+ConnectionHelper::addTestAliases();
+
+// Tests must not read or write tmp/cache, which the web server also owns.
+Cache::disable();
+
+// Recreate the schema in the local test database (drops every table there first).
+// The app has no baseline migration - its 3 migrations only ALTER existing tables - so
+// the schema comes from a structure-only dump instead of Migrations' Migrator.
+(new SchemaLoader())->loadSqlFiles(TESTS . 'schema.sql', 'test');

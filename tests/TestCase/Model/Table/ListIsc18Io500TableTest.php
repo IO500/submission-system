@@ -23,7 +23,7 @@ class ListIsc18Io500TableTest extends TestCase
      *
      * @var array
      */
-    protected $fixtures = [
+    protected array $fixtures = [
         'app.ListIsc18Io500',
         'app.Listings',
         'app.Submissions',
@@ -57,7 +57,6 @@ class ListIsc18Io500TableTest extends TestCase
      * Test validationDefault method
      *
      * @return void
-     * @uses \App\Model\Table\ListIsc18Io500Table::validationDefault()
      */
     public function testValidationDefault(): void
     {
@@ -68,7 +67,6 @@ class ListIsc18Io500TableTest extends TestCase
      * Test buildRules method
      *
      * @return void
-     * @uses \App\Model\Table\ListIsc18Io500Table::buildRules()
      */
     public function testBuildRules(): void
     {

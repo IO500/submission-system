@@ -41,3 +41,15 @@ nbproject/*
 .vscode
 # Sass preprocessor
 .sass-cache/
+/.phpunit.cache/
+
+# Submitted artefacts #
+#######################
+# Uploads are user data, not source. webroot/files/.htaccess (the rule that stops an
+# uploaded .php from executing) is tracked; the uploads themselves never are.
+/webroot/files/submissions/
+
+# Local scratch #
+#################
+/delete/
+claude.session

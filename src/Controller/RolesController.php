@@ -32,8 +32,7 @@ class RolesController extends AppController
      */
     public function view($id = null)
     {
-        $role = $this->Roles->get($id, [
-            'contain' => ['Users'],
+        $role = $this->Roles->get($id, contain: [
         ]);
 
         $this->set(compact('role'));
@@ -68,9 +67,7 @@ class RolesController extends AppController
      */
     public function edit($id = null)
     {
-        $role = $this->Roles->get($id, [
-            'contain' => [],
-        ]);
+        $role = $this->Roles->get($id);
         if ($this->request->is(['patch', 'post', 'put'])) {
             $role = $this->Roles->patchEntity($role, $this->request->getData());
             if ($this->Roles->save($role)) {

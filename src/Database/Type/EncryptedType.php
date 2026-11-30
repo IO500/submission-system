@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace App\Database\Type;
 
 use Cake\Core\Configure;
-use Cake\Database\DriverInterface;
+use Cake\Database\Driver;
 use Cake\Database\Type\BaseType;
 use Cake\Database\Type\OptionalConvertInterface;
 use Cake\Utility\Security;
@@ -48,7 +48,7 @@ class EncryptedType extends BaseType implements OptionalConvertInterface
     /**
      * Decrypt when reading from the database.
      */
-    public function toPHP($value, DriverInterface $driver): ?string
+    public function toPHP(mixed $value, Driver $driver): ?string
     {
         if ($value === null || $value === '') {
             return $value === null ? null : '';
@@ -76,7 +76,7 @@ class EncryptedType extends BaseType implements OptionalConvertInterface
     /**
      * Encrypt when writing to the database.
      */
-    public function toDatabase($value, DriverInterface $driver): ?string
+    public function toDatabase(mixed $value, Driver $driver): ?string
     {
         if ($value === null || $value === '') {
             return $value === null ? null : '';
@@ -96,7 +96,7 @@ class EncryptedType extends BaseType implements OptionalConvertInterface
      * Marshalling from form/request data: leave as plain text so beforeSave
      * can normalise (e.g. lowercase email) before the type encrypts on write.
      */
-    public function marshal($value): ?string
+    public function marshal(mixed $value): ?string
     {
         if ($value === null || is_array($value)) {
             return null;
@@ -105,7 +105,7 @@ class EncryptedType extends BaseType implements OptionalConvertInterface
         return (string)$value;
     }
 
-    public function toStatement($value, DriverInterface $driver): int
+    public function toStatement(mixed $value, Driver $driver): int
     {
         return PDO::PARAM_STR;
     }

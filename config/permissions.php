@@ -126,7 +126,9 @@ return [
             'plugin' => 'CakeDC/Users',
             'controller' => 'Users',
             'action' => 'resetOneTimePasswordAuthenticator',
-            'allowed' => function (array $user, $role, \Cake\Http\ServerRequest $request) {
+            // $user arrives as the User entity (ArrayAccess), not an array:
+            // RbacPolicy passes Identity::getOriginalData() straight through.
+            'allowed' => function (array|\ArrayAccess $user, $role, \Cake\Http\ServerRequest $request) {
                 $userId = \Cake\Utility\Hash::get($request->getAttribute('params'), 'pass.0');
                 if (!empty($userId) && !empty($user)) {
                     return $userId === $user['id'];
@@ -171,7 +173,7 @@ return [
         [
             'role' => 'committee',
             'controller' => 'Submissions',
-            'action' => ['index', 'view', 'edit', 'build', 'system', 'status', 'export', 'download']
+            'action' => ['index', 'view', 'compare', 'edit', 'build', 'system', 'status', 'export', 'download']
         ],
         [
             'role' => 'committee',

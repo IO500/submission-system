@@ -1,30 +1,18 @@
 <?php
-echo $this->Html->css(
-    [
-        'iziToast.min.css'
-    ]
-);
-
-echo $this->Html->script('iziToast.min.js',
-    [
-        'block' => 'scriptBottom'
-    ]
-);
-$this->Html->scriptBlock(
-    "
-    $(document).ready(function() {
-        iziToast.show({
-            message: '{$message}',
-            timeout: 7000,
-            icon: '',
-            position: 'topCenter',
-            transitionIn: 'flipInX',
-            class: 'iziIO iziIOFailure'
-        }); 
-    });
-    ",
-    [
-        'block' => 'scriptBottom'
-    ]
-);
+/**
+ * @var \App\View\AppView $this
+ * @var string $message
+ * @var array $params
+ *
+ * Rendered inline at the top of the page. The previous version interpolated $message
+ * straight into an iziToast JavaScript string literal, so any quote in a flashed value
+ * broke out of it - escaping here is the point, not decoration.
+ */
+if (!isset($params['escape']) || $params['escape'] !== false) {
+    $message = h($message);
+}
 ?>
+<div class="message message-error" role="alert">
+    <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+    <span><?php echo $message ?></span>
+</div>

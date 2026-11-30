@@ -1,9 +1,11 @@
 <div class="submissions index content">
-    <h2><?php echo __('REPRODUCIBILITY SCORES') ?></h2>
-
-    <div class="submissions-action">
-        <?php echo $this->AuthLink->link(__('NEW'), ['action' => 'add'], ['class' => 'button float-right']) ?>
+    <div class="submissions-header">
+        <h2><?php echo __('Reproducibility scores') ?></h2>
+        <div class="submissions-action">
+            <?php echo $this->AuthLink->link(__('New'), ['action' => 'add'], ['class' => 'button']) ?>
+        </div>
     </div>
+
     
     <div class="table-responsive">
         <table class="tb">
@@ -20,7 +22,7 @@
                     <td class="tb-id"><?php echo $this->Number->format($reproducibilityScore->id) ?></td>
                     <td><?php echo h($reproducibilityScore->name) ?></td>
                     <td class="tb-actions">
-                        <?php echo $this->AuthLink->link('<i class="fas fa-highlighter"></i>', ['action' => 'edit', $reproducibilityScore->id], ['escape' => false]) ?>
+                        <?php echo $this->AuthLink->link('<i class="bi bi-pencil-square"></i>', ['action' => 'edit', $reproducibilityScore->id], ['escape' => false]) ?>
                     </td>
                 </tr>
                 <?php } ?>

@@ -32,12 +32,10 @@ class TypesController extends AppController
      */
     public function view($id = null)
     {
-        $type = $this->Types->get($id, [
-            'contain' => [
-                'Listings' => [
-                    'Types',
-                    'Releases',
-                ],
+        $type = $this->Types->get($id, contain: [
+            'Listings' => [
+                'Types',
+                'Releases',
             ],
         ]);
 
@@ -77,11 +75,9 @@ class TypesController extends AppController
      */
     public function edit($id = null)
     {
-        $type = $this->Types->get($id, [
-            'contain' => [],
-        ]);
+        $type = $this->Types->get($id);
 
-        $this->Flash->warning(__('Changing a URL will break existing refering links!'));
+        $this->Flash->warning(__('Changing a URL will break existing referring links!'));
 
         if ($this->request->is(['patch', 'post', 'put'])) {
             $type = $this->Types->patchEntity($type, $this->request->getData());

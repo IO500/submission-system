@@ -23,7 +23,7 @@ class SubmissionsTableTest extends TestCase
      *
      * @var array
      */
-    protected $fixtures = [
+    protected array $fixtures = [
         'app.Submissions',
         'app.Releases',
         'app.ListIsc18Io500',
@@ -83,7 +83,6 @@ class SubmissionsTableTest extends TestCase
      * Test validationDefault method
      *
      * @return void
-     * @uses \App\Model\Table\SubmissionsTable::validationDefault()
      */
     public function testValidationDefault(): void
     {
@@ -94,7 +93,6 @@ class SubmissionsTableTest extends TestCase
      * Test buildRules method
      *
      * @return void
-     * @uses \App\Model\Table\SubmissionsTable::buildRules()
      */
     public function testBuildRules(): void
     {

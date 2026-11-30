@@ -1,0 +1,536 @@
+/* Submission detail page (templates/Submissions/view.php).
+ *
+ * Ported from io-500-webpage's webroot/css/submission-view.css so the hub's detail page
+ * reads the same as the public one: the .sp-scores hero, the .sp-spec sheet and the
+ * grouped .sp-res results table are the website's rules unchanged. The .sv-head block
+ * comes from that site's default.css.
+ *
+ * Deliberately NOT ported: the questionnaire and DCL-widget tabs, which the hub does
+ * not have. Everything else, headings included, is the website's.
+ */
+
+.sp {
+    --ink: #16181d;
+    --mute: #6b7079;
+    --line: #e6e7ea;
+    --red: #d63b1e;
+    --hover: #f6f6f7;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The website's heading scale, overriding the hub's tracked caps on this page only. */
+/* The website pays for the gap under its nav here (margin-top:28px); the hub's nav
+   already carries a 24px bottom margin for every page, so this one adds none. */
+.subview {
+    color: #232323;
+}
+
+.sp h2 {
+    border: 0;
+    color: var(--ink);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 40px 0 12px;
+    padding: 0;
+    text-transform: none;
+}
+
+.sp h3 {
+    border: 0;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0;
+    margin: 0 0 6px;
+    padding: 0;
+    text-transform: none;
+}
+
+/* Title block */
+.sv-head {
+    align-items: flex-start;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: space-between;
+}
+
+.sp h1.sv-title {
+    color: #16181d;
+    font-feature-settings: "calt" 0, "case" 0;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 4px 0 6px;
+}
+
+.sv-lede {
+    color: #6b7079;
+    font-size: 15px;
+    margin: 0;
+}
+
+.sv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Summary / Configuration / Reproducibility tabs */
+.sv-tabs {
+    border-bottom: 1px solid #dadada;
+    display: flex;
+    gap: 2px;
+    margin: 18px 0 22px;
+}
+
+.subview .sv-tab {
+    align-items: center;
+    border-bottom: 2px solid transparent;
+    color: #5a5a5a;
+    display: inline-flex;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: -1px;
+    padding: 10px 16px;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.subview .sv-tab i {
+    font-size: 16px;
+    margin-right: 7px;
+}
+
+.subview .sv-tab:hover {
+    color: #cc1717;
+}
+
+.subview .sv-tab.active {
+    border-bottom-color: #d63b1e;
+    color: #d63b1e;
+}
+
+/* Scores */
+.sp-scores {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 26px 0 0;
+}
+
+.sp-scores > div {
+    padding: 18px 22px;
+}
+
+.sp-scores > div + div {
+    border-left: 1px solid var(--line);
+}
+
+.sp-scores .v {
+    color: var(--ink);
+    font-size: 30px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+.sp-scores .v small {
+    color: var(--mute);
+    font-size: 14px;
+    font-weight: 400;
+    margin-left: 5px;
+}
+
+.sp-scores .main .v {
+    color: var(--red);
+}
+
+.sp-scores .k {
+    color: var(--mute);
+    font-size: 13px;
+    margin-top: 2px;
+}
+
+/* Tables: the same header style as the list pages */
+.sp table {
+    border-collapse: collapse;
+    font-size: 14px;
+    width: 100%;
+}
+
+.sp th {
+    border-bottom: 1px solid var(--ink);
+    color: #5a5a5a;
+    font-size: 12px;
+    font-weight: 700;
+    height: 26px;
+    padding: 0 10px 7px;
+    text-align: left;
+    text-transform: uppercase;
+    vertical-align: bottom;
+}
+
+.sp th.n,
+.sp td.n {
+    text-align: right;
+}
+
+.sp td {
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    padding: 7px 10px;
+}
+
+/* Spec sheets, side by side */
+.sp-cols {
+    align-items: start;
+    display: grid;
+    gap: 48px;
+    grid-template-columns: 1fr 1fr;
+    margin: 30px 0 8px;
+}
+
+/* One column when there is no ranking history to sit beside the System sheet. */
+.sp-cols.one {
+    grid-template-columns: 1fr;
+}
+
+.sp-cols.three {
+    gap: 32px;
+    grid-template-columns: repeat(3, 1fr);
+}
+
+/* The submitter sheet above the scores, framed like the scores box */
+.sp-box {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    margin: 26px 0 0;
+    padding: 4px 18px 6px;
+}
+
+.sp-box .sp-spec tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.sp-spec th,
+.sp-spec td {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.sp-spec td,
+.sp-lists td,
+.sp-lists th.rel {
+    box-sizing: border-box;
+    height: 34px;
+    padding-bottom: 0;
+    padding-top: 0;
+    vertical-align: middle;
+}
+
+.sp-spec td.k {
+    color: var(--mute);
+    padding-right: 12px;
+    white-space: nowrap;
+}
+
+/* Kernel strings and file-system versions have no spaces to break on */
+.sp-spec td.n {
+    overflow-wrap: anywhere;
+}
+
+/* Results by phase */
+.sp-res tr.g td {
+    background: #f4f5f6;
+    font-weight: 600;
+    padding: 7px 10px;
+}
+
+.sp-res tr.g em {
+    color: var(--mute);
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 400;
+    margin-left: 10px;
+}
+
+.sp-res td.ph {
+    color: #2a2d33;
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    width: 120px;
+}
+
+.sp-res td.n {
+    width: 140px;
+}
+
+.sp-res td.u,
+.sp-res th.u {
+    color: var(--mute);
+    font-size: 13px;
+    width: 80px;
+}
+
+.sp-res th.u {
+    color: #5a5a5a;
+    font-size: 12px;
+}
+
+/* Ranking history: one row per release, one column per ranked list type. Each cell is a
+   button that swaps the list everything else on the page is compared against. */
+.sp-scrollx {
+    overflow-x: auto;
+}
+
+.sp-lists th.rel {
+    border-bottom: 1px solid var(--line);
+    color: var(--mute);
+    font-size: 14px;
+    font-weight: 400;
+    text-transform: none;
+}
+
+.sp-lists td {
+    padding: 0;
+}
+
+.sp-lists td.none {
+    color: #ccc;
+    padding: 0 10px;
+}
+
+.sp button.cell {
+    all: unset;
+    border-bottom: 2px solid transparent;
+    box-sizing: border-box;
+    color: var(--ink);
+    cursor: pointer;
+    display: block;
+    font-size: 14px;
+    height: 33px;
+    line-height: 33px;
+    padding: 0 10px;
+    text-align: right;
+    width: 100%;
+}
+
+.sp button.cell b {
+    font-weight: 500;
+}
+
+.sp button.cell span {
+    color: var(--mute);
+    font-size: 12px;
+}
+
+.sp button.cell:hover {
+    background: var(--hover);
+}
+
+.sp button.cell:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: -2px;
+}
+
+.sp button.cell.on {
+    background: #fdf3f2;
+    border-bottom-color: var(--red);
+}
+
+.sp button.cell.on b {
+    color: var(--red);
+    font-weight: 600;
+}
+
+.sp-more {
+    align-items: center;
+    display: flex;
+    font-size: 13px;
+    gap: 12px;
+    justify-content: space-between;
+    margin: 8px 0 0;
+}
+
+.sp-more #sp-older {
+    all: unset;
+    color: var(--mute);
+    cursor: pointer;
+}
+
+.sp-more #sp-older:hover {
+    color: var(--ink);
+    text-decoration: underline;
+}
+
+.sp-more #sp-older:focus-visible {
+    outline: 2px solid var(--red);
+}
+
+.sp-more a {
+    color: var(--red);
+    margin-left: auto;
+}
+
+/* Heading row with the strip-plot key */
+.sp-h2row {
+    align-items: baseline;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: space-between;
+    margin: 40px 0 12px;
+}
+
+.sp-h2row h2 {
+    margin: 0;
+}
+
+.sp-key {
+    align-items: center;
+    color: var(--mute);
+    display: flex;
+    font-size: 12px;
+    gap: 6px;
+}
+
+.sp-key svg {
+    margin-left: 10px;
+}
+
+.sp .sp-ctx {
+    color: var(--mute);
+    font-size: 15px;
+    font-weight: 400;
+    margin-left: 6px;
+}
+
+.sp .sp-ctx:not(:empty)::before {
+    content: "· ";
+}
+
+/* Charts */
+.sp-chart {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 12px 4px;
+}
+
+.sp-chart svg {
+    display: block;
+    height: auto;
+    width: 100%;
+}
+
+.sp-chart .tk { fill: #8a9099; font: 11px Inter, sans-serif; }
+.sp-chart .at { fill: #555; font: 12px Inter, sans-serif; }
+.sp-chart .il { fill: #aaa; font: 10px Inter, sans-serif; }
+.sp-chart .rel { fill: #555; font: 12px Inter, sans-serif; }
+.sp-chart .rel.sel { fill: var(--red); font-weight: 600; }
+.sp-chart .ln { fill: none; stroke: #aeb3ba; stroke-opacity: 0.55; stroke-width: 2.5; transition: stroke 0.1s, stroke-opacity 0.1s; }
+.sp-chart g.o:hover .ln { stroke: var(--ink); stroke-opacity: 0.9; }
+.sp-chart g.o:hover circle { fill: var(--ink); }
+.sp-chart .lbl { fill: var(--mute); font: 12px Inter, sans-serif; }
+.sp-chart .me { fill: var(--red); font: 600 12px Inter, sans-serif; }
+
+#sp-tip {
+    background: #16181d;
+    border-radius: 4px;
+    color: #fff;
+    font: 12px/1.4 Inter, sans-serif;
+    font-variant-numeric: tabular-nums;
+    max-width: 320px;
+    opacity: 0;
+    padding: 6px 9px;
+    pointer-events: none;
+    position: fixed;
+    transition: opacity 0.08s;
+    z-index: 50;
+}
+
+#sp-tip b { font-weight: 600; }
+#sp-tip span { color: #b9bcc2; }
+
+/* Results-by-phase comparison columns */
+.sp-res th.cmp {
+    text-transform: none;
+}
+
+.sp-res td.s {
+    min-width: 300px;
+    padding-bottom: 1px;
+    padding-top: 3px;
+}
+
+.sp-res td.s svg {
+    cursor: crosshair;
+    display: block;
+}
+
+.sp-res td.rk {
+    font-size: 13px;
+    text-align: right;
+    width: 90px;
+}
+
+.sp-res td.rk span {
+    color: var(--mute);
+}
+
+@media (max-width: 760px) {
+    .sp-scores {
+        grid-template-columns: 1fr;
+    }
+
+    .sp-scores > div + div {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+    }
+
+    .sp-cols,
+    .sp-cols.one,
+    .sp-cols.three {
+        gap: 28px;
+        grid-template-columns: 1fr;
+    }
+
+    .sp h1.sv-title {
+        font-size: 24px;
+    }
+
+    .sp-res thead {
+        display: none;
+    }
+
+    .sp-res tr:not(.g) {
+        align-items: baseline;
+        border-bottom: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+    }
+
+    .sp-res tr:not(.g) td {
+        border: 0;
+    }
+
+    .sp-res td.u {
+        display: none;
+    }
+
+    .sp-res td.s {
+        grid-column: 1 / -1;
+        min-width: 0;
+        order: 5;
+        padding-top: 0;
+    }
+
+    .sp-res td.ph,
+    .sp-res td.n,
+    .sp-res td.rk {
+        width: auto;
+    }
+}

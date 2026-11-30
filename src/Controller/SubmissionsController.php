@@ -23,17 +23,21 @@ class SubmissionsController extends AppController
     public function index()
     {
         $this->paginate = [
-            'contain' => [
-                'Releases',
-                'Questionnaires',
-                'Status',
-            ],
             'order' => [
                 'Submissions.id' => 'DESC',
             ],
         ];
 
-        $submissions = $this->paginate($this->Submissions);
+        // `contain` is not a paginator setting in Cake 5 - it has to be on the query, or
+        // the associations are silently not loaded.
+        $query = $this->Submissions->find()
+            ->contain([
+                'Releases',
+                'Questionnaires',
+                'Status',
+            ]);
+
+        $submissions = $this->paginate($query);
 
         $this->set(compact('submissions'));
     }
@@ -48,15 +52,15 @@ class SubmissionsController extends AppController
         $userID = $this->getRequest()->getAttribute('identity')['id'] ?? null;
 
         $query = $this->Submissions->find('all')
+            ->contain([
+                'Releases',
+                'Status',
+            ])
             ->where([
                 'Submissions.user_id' => $userID,
             ]);
 
         $this->paginate = [
-            'contain' => [
-                'Releases',
-                'Status',
-            ],
             'order' => [
                 'id' => 'DESC',
             ],
@@ -75,12 +79,13 @@ class SubmissionsController extends AppController
      */
     public function view($id = null)
     {
-        $submission = $this->Submissions->get($id, [
-            'contain' => [
-                'Releases',
-                'Listings',
-                'Users',
-            ],
+        $submission = $this->Submissions->get($id, contain: [
+            'Releases',
+            'Listings',
+            'Users',
+            'Status',
+            // element/submission_header shows the Reproducibility tab only when one exists.
+            'Questionnaires',
         ]);
 
         if ($this->request->is(['patch', 'post', 'put'])) {
@@ -97,9 +102,84 @@ class SubmissionsController extends AppController
             }
         }
 
-        $status = $this->Submissions->Status->find('list', ['limit' => 200]);
+        $status = $this->Submissions->Status->find('list', limit: 200);
 
-        $this->set(compact('submission', 'status'));
+        // Ranked lists this submission is on, and the one compared against first:
+        // ?list=<listing id> when it is one of them, otherwise the latest release's
+        // Production list, otherwise its best-placed list in that release.
+        $memberships = $this->Submissions->listMemberships((int)$submission->id);
+        $selected = $this->defaultMembership($memberships, (int)$this->request->getQuery('list'));
+        $comparison = $selected ? [
+            'listing_id' => $selected['listing_id'],
+            'entries' => $this->Submissions->comparisonData($selected['listing_id']),
+            'history' => $this->Submissions->positionHistory((int)$submission->id, $selected['type_id'], $memberships),
+        ] : null;
+
+        $this->set(compact('submission', 'status', 'memberships', 'selected', 'comparison'));
+    }
+
+    /**
+     * Comparison data for one ranked list the submission is on, fetched by the detail
+     * page when a different list is picked from the ranking-history grid.
+     *
+     * @param string|null $id Submission id.
+     * @param string|null $listingId Listing id.
+     * @return \Cake\Http\Response
+     * @throws \Cake\Http\Exception\NotFoundException When the listing is unreleased,
+     *   unranked, or does not contain this submission.
+     */
+    public function compare($id = null, $listingId = null)
+    {
+        $memberships = $this->Submissions->listMemberships((int)$id);
+        $selected = current(array_filter(
+            $memberships,
+            fn(array $m) => $m['listing_id'] === (int)$listingId,
+        ));
+        if (!$selected) {
+            throw new \Cake\Http\Exception\NotFoundException();
+        }
+
+        $this->autoRender = false;
+
+        return $this->response
+            ->withType('application/json')
+            ->withHeader('Cache-Control', 'private, max-age=600')
+            ->withStringBody((string)json_encode([
+                'listing_id' => $selected['listing_id'],
+                'entries' => $this->Submissions->comparisonData($selected['listing_id']),
+                'history' => $this->Submissions->positionHistory((int)$id, $selected['type_id'], $memberships),
+            ]));
+    }
+
+    /**
+     * Pick the list to compare against first.
+     *
+     * @param array $memberships Output of SubmissionsTable::listMemberships() (newest first).
+     * @param int $requested Listing id from ?list=, or 0.
+     * @return array|null
+     */
+    private function defaultMembership(array $memberships, int $requested): ?array
+    {
+        if (!$memberships) {
+            return null;
+        }
+        foreach ($memberships as $m) {
+            if ($m['listing_id'] === $requested) {
+                return $m;
+            }
+        }
+        $latest = array_values(array_filter(
+            $memberships,
+            fn(array $m) => $m['release'] === $memberships[0]['release'],
+        ));
+        foreach ($latest as $m) {
+            if ($m['type_url'] === 'production') {
+                return $m;
+            }
+        }
+        usort($latest, fn(array $a, array $b) => $a['rank'] / $a['total'] <=> $b['rank'] / $b['total']);
+
+        return $latest[0];
     }
 
     /**
@@ -111,12 +191,10 @@ class SubmissionsController extends AppController
      */
     public function confirmation($id = null)
     {
-        $submission = $this->Submissions->get($id, [
-            'contain' => [
-                'Releases',
-                'Listings',
-                'Status',
-            ],
+        $submission = $this->Submissions->get($id, contain: [
+            'Releases',
+            'Listings',
+            'Status',
         ]);
 
         if ($this->request->is(['patch', 'post', 'put'])) {
@@ -1071,18 +1149,22 @@ class SubmissionsController extends AppController
     {
         $submission = $this->Submissions->newEmptyEntity();
 
+        // `SelectQuery::isEmpty()` was removed in Cake 5 (it lived on `Query` in 4.x) and
+        // made this whole page fatal. Only the first open release is ever used, so fetch
+        // that one row and test it - one query instead of the previous two.
         $release = $this->Submissions->Releases->find('all')
             ->where([
                 'Releases.release_date >' => date('Y-m-d'),
-            ]);
+            ])
+            ->first();
 
-        if ($release->isEmpty()) {
-            $this->Flash->error(__('There are no open calls for submission. Please, check again soon!'));
+        if ($release === null) {
+            $this->Flash->error(__('There are no open calls for submissions at the moment.'));
 
             return $this->redirect(['action' => 'mine']);
         }
 
-        $release_id = $release->first()['id'];
+        $release_id = $release->id;
 
         if ($this->request->is('post')) {
             #print_r($this->request->getData());
@@ -1140,12 +1222,10 @@ class SubmissionsController extends AppController
      */
     public function results($id = null)
     {
-        $submission = $this->Submissions->get($id, [
-            'contain' => [
-                'Releases',
-                'Listings',
-                'Questionnaires',
-            ],
+        $submission = $this->Submissions->get($id, contain: [
+            'Releases',
+            'Listings',
+            'Questionnaires',
         ]);
 
         // Only allow submissions that are 'new' to be modified. Once released, they should follow the GitHub PR flow.
@@ -1197,11 +1277,9 @@ class SubmissionsController extends AppController
      */
     public function edit($id = null)
     {
-        $submission = $this->Submissions->get($id, [
-            'contain' => [
-                'Releases',
-                'Listings',
-            ],
+        $submission = $this->Submissions->get($id, contain: [
+            'Releases',
+            'Listings',
         ]);
 
         if ($this->getRequest()->getSession()->read('Auth.role') != 'committee' && ($submission->status_id == 3)) {
@@ -1218,7 +1296,7 @@ class SubmissionsController extends AppController
         }
 
         if ($this->getRequest()->getSession()->read('Auth.role') == 'committee' && date('Y-m-d') > $submission->release->release_date->i18nFormat('yyyy-MM-dd')) {
-            $this->Flash->warning(__('This submission was already released in a list. Be careful will updates!'));
+            $this->Flash->warning(__('This submission has already been released in a list. Take care when changing it.'));
         }
 
         if ($this->request->is(['patch', 'post', 'put'])) {
@@ -1251,7 +1329,7 @@ class SubmissionsController extends AppController
             }
         }
 
-        $releases = $this->Submissions->Releases->find('list', ['limit' => 200]);
+        $releases = $this->Submissions->Releases->find('list', limit: 200);
 
         $json = ROOT . DS . 'webroot' . DS . 'files' . DS . 'submissions' . DS . $submission->id . '.json';
 
@@ -1275,11 +1353,9 @@ class SubmissionsController extends AppController
      */
     public function metadata($id = null)
     {
-        $submission = $this->Submissions->get($id, [
-            'contain' => [
-                'Releases',
-                'Listings',
-            ],
+        $submission = $this->Submissions->get($id, contain: [
+            'Releases',
+            'Listings',
         ]);
 
         if ($this->request->is(['patch', 'post', 'put'])) {
@@ -1303,7 +1379,7 @@ class SubmissionsController extends AppController
             }
         }
 
-        $releases = $this->Submissions->Releases->find('list', ['limit' => 200]);
+        $releases = $this->Submissions->Releases->find('list', limit: 200);
 
         $json = ROOT . DS . 'webroot' . DS . 'files' . DS . 'submissions' . DS . $submission->id . '.json';
 
@@ -1327,26 +1403,26 @@ class SubmissionsController extends AppController
      */
     public function system($id = null)
     {
-        $submission = $this->Submissions->get($id, [
-            'contain' => [
-                'Releases',
-                'Listings',
-            ],
+        $submission = $this->Submissions->get($id, contain: [
+            'Releases',
+            'Listings',
+            'Users',
+            'Status',
+            'Questionnaires',
         ]);
 
-        $releases = $this->Submissions->Releases->find('list', ['limit' => 200]);
+        $releases = $this->Submissions->Releases->find('list', limit: 200);
 
+        // A missing JSON file used to bounce to the index. The page is now the
+        // Configuration tab and still carries the recorded columns, so it renders
+        // either way and only the widget is left out.
         $json = ROOT . DS . 'webroot' . DS . 'files' . DS . 'submissions' . DS . $submission->id . '.json';
-
-        if (!file_exists($json)) {
-            $this->Flash->error(__('Sorry, but this file is not available in the server.'));
-
-            return $this->redirect(['action' => 'index']);
+        $hasJson = file_exists($json);
+        if ($hasJson) {
+            $submission->json = file_get_contents($json);
         }
 
-        $submission->json = file_get_contents($json);
-
-        $this->set(compact('submission', 'releases'));
+        $this->set(compact('submission', 'releases', 'hasJson'));
     }
 
     /**
@@ -1476,7 +1552,7 @@ class SubmissionsController extends AppController
             ->where([
                 'Releases.release_date <' => date('Y-m-d'),
             ])
-            ->order([
+            ->orderBy([
                 'Releases.release_date' => 'DESC',
             ])
             ->first();
@@ -1490,7 +1566,7 @@ class SubmissionsController extends AppController
                 'Listings.type_id' => $type->id,
                 'Releases.release_date' => $last_release->release_date->i18nFormat('yyyy-MM-dd'), //date('Y-m-d'),
             ])
-            ->order([
+            ->orderBy([
                 'Releases.release_date' => 'DESC',
             ])
             ->first();
@@ -1515,7 +1591,7 @@ class SubmissionsController extends AppController
                     'Listings.type_id' => $type->id,
                     'Releases.release_date <' => $last_release->release_date->i18nFormat('yyyy-MM-dd'), //date('Y-m-d'),
                 ])
-                ->order([
+                ->orderBy([
                     'Releases.release_date' => 'DESC',
                 ])
                 ->first();
@@ -1533,7 +1609,7 @@ class SubmissionsController extends AppController
             ->where([
                 'ListingsSubmissions.listing_id' => $listing->id,
             ])
-            ->order([
+            ->orderBy([
                 'ListingsSubmissions.score' => 'DESC',
             ])
             ->limit($limit);
@@ -1607,13 +1683,15 @@ class SubmissionsController extends AppController
     /**
      * Compare two scores method
      *
-     * @param  null $a Score A.
-     * @param  null $b Score B.
-     * @return bool
+     * @param  object $a Score A.
+     * @param  object $b Score B.
+     * @return int
      */
     private function sort($a, $b)
     {
-        return $a->io500_score < $b->io500_score;
+        // A bool here is deprecated in PHP 8 and sorts wrongly: usort reads false as 0,
+        // so "a is greater" and "a equals b" become the same answer.
+        return $b->io500_score <=> $a->io500_score;
     }
 
     /**
@@ -1679,7 +1757,7 @@ class SubmissionsController extends AppController
                 'Submissions.release_id' => $release->id,
                 'Submissions.status_id' => 3
             ])
-            ->order([
+            ->orderBy([
                 'Submissions.io500_score' => 'DESC',
             ]);
 
@@ -1704,22 +1782,22 @@ class SubmissionsController extends AppController
 
         switch ($type) {
             case 'results':
-                $file_path = ROOT . DS . $submission->result_tar_dir . DS . $submission->result_tar;
-                $name = $result_tar;
+                $file_path = ROOT . DS . $submission->result_tar_dir . $submission->result_tar;
+                $name = $submission->result_tar;
                 break;
 
             case 'scripts':
-                $file_path = ROOT . DS . $submission->job_script_dir . DS . $submission->job_script;
-                $name = $result_tar;
+                $file_path = ROOT . DS . $submission->job_script_dir . $submission->job_script;
+                $name = $submission->job_script;
                 break;
 
             case 'output':
-                $file_path = ROOT . DS . $submission->job_output_dir . DS . $submission->job_output;
-                $name = $result_tar;
+                $file_path = ROOT . DS . $submission->job_output_dir . $submission->job_output;
+                $name = $submission->job_output;
                 break;
-            
+
             default:
-                break;
+                throw new \Cake\Http\Exception\NotFoundException(__('Unknown download type.'));
         }
 
         return $this->response->withFile($file_path, array(

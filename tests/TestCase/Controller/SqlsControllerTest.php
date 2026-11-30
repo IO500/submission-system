@@ -9,8 +9,6 @@ use Cake\TestSuite\TestCase;
 
 /**
  * App\Controller\SqlsController Test Case
- *
- * @uses \App\Controller\SqlsController
  */
 class SqlsControllerTest extends TestCase
 {
@@ -21,7 +19,7 @@ class SqlsControllerTest extends TestCase
      *
      * @var array
      */
-    protected $fixtures = [
+    protected array $fixtures = [
         'app.Sqls',
     ];
 
@@ -29,7 +27,6 @@ class SqlsControllerTest extends TestCase
      * Test index method
      *
      * @return void
-     * @uses \App\Controller\SqlsController::index()
      */
     public function testIndex(): void
     {
@@ -40,7 +37,6 @@ class SqlsControllerTest extends TestCase
      * Test view method
      *
      * @return void
-     * @uses \App\Controller\SqlsController::view()
      */
     public function testView(): void
     {
@@ -51,7 +47,6 @@ class SqlsControllerTest extends TestCase
      * Test add method
      *
      * @return void
-     * @uses \App\Controller\SqlsController::add()
      */
     public function testAdd(): void
     {
@@ -62,7 +57,6 @@ class SqlsControllerTest extends TestCase
      * Test edit method
      *
      * @return void
-     * @uses \App\Controller\SqlsController::edit()
      */
     public function testEdit(): void
     {
@@ -73,7 +67,6 @@ class SqlsControllerTest extends TestCase
      * Test delete method
      *
      * @return void
-     * @uses \App\Controller\SqlsController::delete()
      */
     public function testDelete(): void
     {

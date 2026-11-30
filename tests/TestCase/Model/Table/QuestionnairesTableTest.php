@@ -23,7 +23,7 @@ class QuestionnairesTableTest extends TestCase
      *
      * @var array
      */
-    protected $fixtures = [
+    protected array $fixtures = [
         'app.Questionnaires',
         'app.Submissions',
     ];
@@ -56,7 +56,6 @@ class QuestionnairesTableTest extends TestCase
      * Test validationDefault method
      *
      * @return void
-     * @uses \App\Model\Table\QuestionnairesTable::validationDefault()
      */
     public function testValidationDefault(): void
     {
@@ -67,7 +66,6 @@ class QuestionnairesTableTest extends TestCase
      * Test buildRules method
      *
      * @return void
-     * @uses \App\Model\Table\QuestionnairesTable::buildRules()
      */
     public function testBuildRules(): void
     {

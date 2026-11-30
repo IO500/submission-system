@@ -1,11 +1,12 @@
 <div class="submissions index content">
-    <h2><?php echo __('CHECKLIST') ?> &mdash; <?php echo h($release->acronym) ?></h2>
-
-    <div class="submissions-action">
-        <?php
-        echo $this->AuthLink->link(__('EDIT ITEMS'), ['action' => 'editChecklistItems', $release->id], ['class' => 'button float-right']);
-        echo $this->Html->link(__('BACK'), ['action' => 'index'], ['class' => 'button float-right']);
-        ?>
+    <div class="submissions-header">
+        <h2><?php echo __('Checklist') ?> &mdash; <?php echo h($release->acronym) ?></h2>
+        <div class="submissions-action">
+            <?php
+            echo $this->AuthLink->link(__('Edit items'), ['action' => 'editChecklistItems', $release->id], ['class' => 'button']);
+            echo $this->Html->link(__('Back'), ['action' => 'index'], ['class' => 'button-navigation']);
+            ?>
+        </div>
     </div>
 
     <?php if (empty($checklist)) { ?>
@@ -25,14 +26,14 @@
                 <tbody>
                     <?php foreach ($checklist as $item) {
                         $isDone = ($item['status'] ?? 'pending') === 'done';
-                        $icon = $isDone ? 'fa-square-check' : 'fa-square';
-                        $changedAt = !empty($item['changed_at']) ? new \Cake\I18n\FrozenTime($item['changed_at']) : null;
+                        $icon = $isDone ? 'bi-check-square' : 'bi-square';
+                        $changedAt = !empty($item['changed_at']) ? new \Cake\I18n\DateTime($item['changed_at']) : null;
                         $changedBy = !empty($item['changed_by_id']) ? ($userNames[(string)$item['changed_by_id']] ?? __('Unknown user')) : null;
                     ?>
                     <tr>
                         <td class="tb-id">
                             <?php echo $this->AuthLink->postLink(
-                                '<i class="fa-regular ' . $icon . '"></i>',
+                                '<i class="bi ' . $icon . '"></i>',
                                 ['action' => 'toggleChecklistItem', $release->id],
                                 [
                                     'data' => ['item_key' => $item['key']],
@@ -40,7 +41,7 @@
                                 ]
                             ) ?>
                         </td>
-                        <td<?php echo $isDone ? ' style="text-decoration: line-through; opacity: 0.6;"' : '' ?>>
+                        <td<?php echo $isDone ? ' class="checklist-done"' : '' ?>>
                             <?php echo h($item['label']) ?>
                         </td>
                         <td>

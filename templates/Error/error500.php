@@ -8,7 +8,7 @@
 use Cake\Core\Configure;
 use Cake\Error\Debugger;
 
-$this->layout = 'error';
+$this->layout = 'default';
 
 if (Configure::read('debug')) :
     $this->layout = 'dev_error';
@@ -38,8 +38,15 @@ if (Configure::read('debug')) :
     $this->end();
 endif;
 ?>
-<h2><?= __d('cake', 'An Internal Error Has Occurred.') ?></h2>
-<p class="error">
-    <strong><?= __d('cake', 'Error') ?>: </strong>
-    <?= h($message) ?>
-</p>
+
+<div class="error-page">
+    <div class="error-illustration" role="img" aria-label="<?php echo h(__('Mechanic repairing a machine')) ?>"></div>
+    <h1><?php echo __('Something went wrong') ?></h1>
+    <p><?php echo __('The page could not be shown. Please try again later.') ?></p>
+    <div class="error-actions">
+        <?php
+        echo $this->Html->link(__('Back to the hub'), '/', ['class' => 'button-highlight']);
+        echo $this->Html->link(__('Browse all lists'), 'https://io500.org/', ['class' => 'button']);
+        ?>
+    </div>
+</div>

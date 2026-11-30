@@ -6,7 +6,7 @@
 </ul>
 
 <div class="submissions index content">
-    <h2><?php echo __('NEW SUBMISSION') ?></h2>
+    <h2><?php echo __('New submission') ?></h2>
 
     <div class="both"></div>
     

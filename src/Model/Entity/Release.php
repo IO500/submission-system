@@ -10,7 +10,7 @@ use Cake\ORM\Entity;
  *
  * @property int $id
  * @property string $acronym
- * @property \Cake\I18n\FrozenDate $release_date
+ * @property \Cake\I18n\Date $release_date
  * @property bool $enable_ranked_list
  * @property bool $enable_10_node_list
  * @property bool $enable_full_list
@@ -31,7 +31,7 @@ class Release extends Entity
      *
      * @var array
      */
-    protected $_accessible = [
+    protected array $_accessible = [
         'acronym' => true,
         'release_date' => true,
         'listings' => true,

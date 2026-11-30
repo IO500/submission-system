@@ -8,7 +8,7 @@
 use Cake\Core\Configure;
 use Cake\Error\Debugger;
 
-$this->layout = 'error';
+$this->layout = 'default';
 
 if (Configure::read('debug')) :
     $this->layout = 'dev_error';
@@ -34,8 +34,16 @@ if (Configure::read('debug')) :
 $this->end();
 endif;
 ?>
-<h2><?= h($message) ?></h2>
-<p class="error">
-    <strong><?= __d('cake', 'Error') ?>: </strong>
-    <?= __d('cake', 'The requested address {0} was not found on this server.', "<strong>'{$url}'</strong>") ?>
-</p>
+
+<div class="error-page">
+    <div class="error-illustration" role="img" aria-label="<?php echo h(__('Mechanic repairing a machine')) ?>"></div>
+    <h1><?php echo __('Page not found') ?></h1>
+    <p><?php echo __('This page does not exist or is not available yet.') ?></p>
+    <div class="error-actions">
+        <?php
+        // '/' redirects by role (PagesController), so both buttons work for every account.
+        echo $this->Html->link(__('Back to the hub'), '/', ['class' => 'button-highlight']);
+        echo $this->Html->link(__('Browse all lists'), 'https://io500.org/', ['class' => 'button']);
+        ?>
+    </div>
+</div>

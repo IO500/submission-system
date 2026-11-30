@@ -46,7 +46,6 @@ class Application extends BaseApplication
      */
     public function bootstrap(): void
     {
-        $this->addPlugin('Bugsnag');
         $this->addPlugin('Josegonzalez/Upload');
 
         // Register the encrypted DB type for PII columns (email, first/last name).
@@ -110,6 +109,31 @@ class Application extends BaseApplication
             }
         }
 
+        // cakedc/users 16 ships a magic-link authenticator that queries
+        // users.login_token / login_token_date. Those columns do not exist in this
+        // schema and adding them is a DDL change on the shared production DB, so
+        // drop the authenticator rather than let a stray ?token= hit a missing column.
+        Configure::delete('Auth.Authenticators.OneTimeToken');
+
+        // cakedc/users 16 gives the Form authenticator its own embedded identifier,
+        // which resolves users with Authentication.Orm against plaintext `username`
+        // and `email`. This app stores `email` as ciphertext and looks it up through
+        // `email_hash`, so the default identifier matches nothing and every login
+        // fails. Point it at the app resolver. Written here, after the plugin config
+        // has merged, because Configure::write replaces the subtree - merging the same
+        // keys from config/users.php would instead append to the default field list.
+        Configure::write('Auth.Authenticators.Form.identifier', [
+            'Authentication.Password' => [
+                'fields' => [
+                    'username' => ['email'],
+                    'password' => 'password',
+                ],
+                'resolver' => [
+                    'className' => \App\Authentication\Resolver\EncryptedEmailOrmResolver::class,
+                    'finder' => 'active',
+                ],
+            ],
+        ]);
     }
 
     /**

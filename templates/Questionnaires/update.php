@@ -25,7 +25,7 @@
 </ul>
 
 <div class="submissions index content">
-    <h2><?php echo __('REPRODUCIBILITY') ?></h2>
+    <h2><?php echo __('Reproducibility') ?></h2>
 
     <div class="both"></div>
     
@@ -34,7 +34,7 @@
     </p>
 
     <p>
-        <i class="fa-solid fa-circle-exclamation red-stripe"></i> All questions are <strong>mandatory</strong> and replies require a minimum of 10 words.
+        <i class="bi bi-exclamation-circle-fill red-stripe"></i> All questions are <strong>mandatory</strong> and replies require a minimum of 10 words.
     </p>
 </div>
 
@@ -97,8 +97,8 @@ echo $this->Html->script('tinymce/tinymce.min.js', [
 
                 valid = false;
             } else {
-                document.getElementById(editor.id).closest('fieldset').style.border = '#bbb solid 1px'; 
-                document.getElementById(editor.id).closest('fieldset').style.color = '#454545';               
+                document.getElementById(editor.id).closest('fieldset').style.border = '#e6e6e6 solid 1px'; 
+                document.getElementById(editor.id).closest('fieldset').style.color = '#222';               
             }
         });
 

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Authentication\Resolver;
 
+use ArrayAccess;
 use Authentication\Identifier\Resolver\OrmResolver;
 use Cake\Core\Configure;
 
@@ -15,7 +16,7 @@ class EncryptedEmailOrmResolver extends OrmResolver
     /**
      * @inheritDoc
      */
-    public function find(array $conditions, $type = self::TYPE_AND)
+    public function find(array $conditions, string $type = self::TYPE_AND): ArrayAccess|array|null
     {
         $key = Configure::read('App.emailEncryptionKey');
 

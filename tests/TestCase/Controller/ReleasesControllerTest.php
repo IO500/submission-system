@@ -9,8 +9,6 @@ use Cake\TestSuite\TestCase;
 
 /**
  * App\Controller\ReleasesController Test Case
- *
- * @uses \App\Controller\ReleasesController
  */
 class ReleasesControllerTest extends TestCase
 {
@@ -21,7 +19,7 @@ class ReleasesControllerTest extends TestCase
      *
      * @var array
      */
-    protected $fixtures = [
+    protected array $fixtures = [
         'app.Releases',
         'app.Listings',
         'app.Submissions',
@@ -31,7 +29,6 @@ class ReleasesControllerTest extends TestCase
      * Test index method
      *
      * @return void
-     * @uses \App\Controller\ReleasesController::index()
      */
     public function testIndex(): void
     {
@@ -42,7 +39,6 @@ class ReleasesControllerTest extends TestCase
      * Test view method
      *
      * @return void
-     * @uses \App\Controller\ReleasesController::view()
      */
     public function testView(): void
     {
@@ -53,7 +49,6 @@ class ReleasesControllerTest extends TestCase
      * Test add method
      *
      * @return void
-     * @uses \App\Controller\ReleasesController::add()
      */
     public function testAdd(): void
     {
@@ -64,7 +59,6 @@ class ReleasesControllerTest extends TestCase
      * Test edit method
      *
      * @return void
-     * @uses \App\Controller\ReleasesController::edit()
      */
     public function testEdit(): void
     {
@@ -75,7 +69,6 @@ class ReleasesControllerTest extends TestCase
      * Test delete method
      *
      * @return void
-     * @uses \App\Controller\ReleasesController::delete()
      */
     public function testDelete(): void
     {

@@ -9,8 +9,6 @@ use Cake\TestSuite\TestCase;
 
 /**
  * App\Controller\QuestionnairesController Test Case
- *
- * @uses \App\Controller\QuestionnairesController
  */
 class QuestionnairesControllerTest extends TestCase
 {
@@ -21,7 +19,7 @@ class QuestionnairesControllerTest extends TestCase
      *
      * @var array
      */
-    protected $fixtures = [
+    protected array $fixtures = [
         'app.Questionnaires',
         'app.Submissions',
     ];
@@ -30,7 +28,6 @@ class QuestionnairesControllerTest extends TestCase
      * Test index method
      *
      * @return void
-     * @uses \App\Controller\QuestionnairesController::index()
      */
     public function testIndex(): void
     {
@@ -41,7 +38,6 @@ class QuestionnairesControllerTest extends TestCase
      * Test view method
      *
      * @return void
-     * @uses \App\Controller\QuestionnairesController::view()
      */
     public function testView(): void
     {
@@ -52,7 +48,6 @@ class QuestionnairesControllerTest extends TestCase
      * Test add method
      *
      * @return void
-     * @uses \App\Controller\QuestionnairesController::add()
      */
     public function testAdd(): void
     {
@@ -63,7 +58,6 @@ class QuestionnairesControllerTest extends TestCase
      * Test edit method
      *
      * @return void
-     * @uses \App\Controller\QuestionnairesController::edit()
      */
     public function testEdit(): void
     {
@@ -74,7 +68,6 @@ class QuestionnairesControllerTest extends TestCase
      * Test delete method
      *
      * @return void
-     * @uses \App\Controller\QuestionnairesController::delete()
      */
     public function testDelete(): void
     {

@@ -31,9 +31,7 @@ class SqlsController extends AppController
      */
     public function view($id = null)
     {
-        $sql = $this->Sqls->get($id, [
-            'contain' => [],
-        ]);
+        $sql = $this->Sqls->get($id);
 
         $this->set(compact('sql'));
     }
@@ -67,9 +65,7 @@ class SqlsController extends AppController
      */
     public function edit($id = null)
     {
-        $sql = $this->Sqls->get($id, [
-            'contain' => [],
-        ]);
+        $sql = $this->Sqls->get($id);
         if ($this->request->is(['patch', 'post', 'put'])) {
             $sql = $this->Sqls->patchEntity($sql, $this->request->getData());
             if ($this->Sqls->save($sql)) {

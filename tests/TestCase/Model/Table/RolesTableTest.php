@@ -23,7 +23,7 @@ class RolesTableTest extends TestCase
      *
      * @var array
      */
-    protected $fixtures = [
+    protected array $fixtures = [
         'app.Roles',
         'app.Users',
     ];
@@ -56,7 +56,6 @@ class RolesTableTest extends TestCase
      * Test validationDefault method
      *
      * @return void
-     * @uses \App\Model\Table\RolesTable::validationDefault()
      */
     public function testValidationDefault(): void
     {

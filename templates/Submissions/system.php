@@ -1,42 +1,42 @@
-<div class="submissions index content">
-    <h2>SUBMISSION #<?php echo h($submission->id) ?></h2>
-    
-    <div class="both"></div>
+<?php
+/**
+ * Configuration tab: the data-centre-list widget over the submission's stored JSON,
+ * as on io-500-webpage's Configuration tab.
+ *
+ * @var \App\View\AppView $this
+ * @var \App\Model\Entity\Submission $submission
+ * @var bool $hasJson Whether webroot/files/submissions/<id>.json exists.
+ */
+$this->Html->css('submission-view', ['block' => true]);
+?>
+<div class="subview sp sp-config">
 
-    <h3><?php echo __('SYSTEM INFORMATION') ?></h3>
-</div>
+    <?php echo $this->element('submission_header', ['active' => 'configuration']) ?>
 
-<?php echo $this->Form->create($submission) ?>
-
-<div class="row">
-    <div class="column-responsive column-80">
-        <fieldset>
-            <legend>System Information</legend>
-    
-            <div id="dcl_wrap"></div>
-        </fieldset>
-
+    <?php if ($hasJson) : ?>
+        <?php echo $this->Form->create($submission) ?>
+        <div id="dcl_wrap"></div>
         <div class="form-buttons">
             <?php
-            echo $this->Form->control('json',
-                [
-                    'label' => false
-                ]
-            );
-
-            echo $this->Form->button(
-                __('Submit'),
-                [
-                    'id' => 'submit-site',
-                    'class' => 'hidden'
-                ]
-            );
+            echo $this->Form->control('json', ['label' => false]);
+            echo $this->Form->button(__('Submit'), ['id' => 'submit-site', 'class' => 'hidden']);
             ?>
         </div>
-    </div>
+        <?php echo $this->Form->end() ?>
+    <?php else : ?>
+        <div class="message message-warning" role="status">
+            <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+            <span><?php echo __('No configuration file was uploaded for this submission, so the data centre list cannot be drawn.') ?></span>
+        </div>
+    <?php endif; ?>
+
 </div>
 
 <?php
+if (!$hasJson) {
+    return;
+}
+
 echo $this->Html->css([
     'dcl.min.css'
 ]);

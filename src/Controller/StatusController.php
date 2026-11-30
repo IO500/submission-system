@@ -56,9 +56,7 @@ class StatusController extends AppController
      */
     public function edit($id = null)
     {
-        $status = $this->Status->get($id, [
-            'contain' => [],
-        ]);
+        $status = $this->Status->get($id);
 
         if ($this->request->is(['patch', 'post', 'put'])) {
             $status = $this->Status->patchEntity($status, $this->request->getData());

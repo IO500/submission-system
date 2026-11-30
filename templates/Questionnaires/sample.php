@@ -1,5 +1,5 @@
 <div class="submissions index content">
-    <h2><?php echo __('REPRODUCIBILITY') ?></h2>
+    <h2><?php echo __('Reproducibility') ?></h2>
 
     <div class="both"></div>
     
@@ -8,7 +8,7 @@
     </p>
 
     <p>
-        <i class="fa-solid fa-circle-exclamation red-stripe"></i> All questions are <strong>mandatory</strong> and replies require a minimum of 10 words.
+        <i class="bi bi-exclamation-circle-fill red-stripe"></i> All questions are <strong>mandatory</strong> and replies require a minimum of 10 words.
     </p>
 </div>
 

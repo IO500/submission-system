@@ -56,9 +56,7 @@ class ReproducibilityScoresController extends AppController
      */
     public function edit($id = null)
     {
-        $reproducibilityScore = $this->ReproducibilityScores->get($id, [
-            'contain' => [],
-        ]);
+        $reproducibilityScore = $this->ReproducibilityScores->get($id);
 
         if ($this->request->is(['patch', 'post', 'put'])) {
             $reproducibilityScore = $this->ReproducibilityScores->patchEntity($reproducibilityScore, $this->request->getData());

@@ -1,5 +1,7 @@
 <div class="submissions index content">
-    <h2><?php echo __('SUBMISSIONS') ?></h2>
+    <div class="submissions-header">
+        <h2><?php echo __('Submissions') ?></h2>
+    </div>
 
     <div class="table-responsive">
         <table class="tb">
@@ -26,24 +28,28 @@
                     <td><?php echo h($submission->information_filesystem_type) ?></td>
                     <td class="tb-center">
                         <?php if ($submission->information_10_node_challenge === true) { ?>
-                            <i class="fas fa-check"></i>
+                            <i class="bi bi-check-lg"></i>
                         <?php } else { ?>
-                            <i class="fas fa-ban"></i>
+                            <i class="bi bi-slash-circle"></i>
                         <?php } ?>
                     </td>
                     <td class="tb-center">
                         <?php if ($submission->include_in_io500 === true) { ?>
-                            <i class="fas fa-check"></i>
+                            <i class="bi bi-check-lg"></i>
                         <?php } else { ?>
-                            <i class="fas fa-ban"></i>
+                            <i class="bi bi-slash-circle"></i>
                         <?php } ?>
                     </td>
                     <td class="tb-actions">
+                        <?php if (isset($submission->status)) { ?>
                         <strong class="status status-<?php echo h($submission->status->id) ?>"><?php echo h($submission->status->name) ?></strong>
+                        <?php } else { ?>
+                        &mdash;
+                        <?php } ?>
                     </td>
                     <td class="tb-id">
                         <?php
-                        echo $this->AuthLink->link('<i class="fas fa-highlighter"></i>', ['action' => 'edit', $submission->id], ['escape' => false]);
+                        echo $this->AuthLink->link('<i class="bi bi-pencil-square"></i>', ['action' => 'edit', $submission->id], ['escape' => false]);
                         ?>
                     </td>
                 </tr>

@@ -2,7 +2,7 @@
 use Cake\Core\Configure;
 ?>
 
-<div class="users form large-10 medium-9 columns">
+<div class="users form">
     <?php echo $this->Form->create($user); ?>
 
     <fieldset>
@@ -30,7 +30,7 @@ use Cake\Core\Configure;
 
         <div class="form-buttons">
             <?php
-            echo $this->Form->button(__d('cake_d_c/users', 'Submit'));;
+            echo $this->Form->button(__d('cake_d_c/users', 'Submit'));
             ?>
         </div>
     </fieldset>

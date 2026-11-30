@@ -48,6 +48,17 @@ class PagesController extends AppController
         if (!$path) {
             return $this->redirect('/');
         }
+        if ($path === ['home']) {
+            // The landing page only ever duplicated the section bar. Committee and admin
+            // work from the full queue; everyone else works from their own submissions.
+            $role = (string)$this->request->getSession()->read('Auth.role');
+
+            return $this->redirect([
+                'controller' => 'Submissions',
+                'action' => in_array($role, ['admin', 'committee'], true) ? 'index' : 'mine',
+                'plugin' => null,
+            ]);
+        }
         if (in_array('..', $path, true) || in_array('.', $path, true)) {
             throw new ForbiddenException();
         }

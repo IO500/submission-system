@@ -1,28 +1,26 @@
-<nav id="breadcrumb">
-    <p>YOU ARE HERE</p>
-
+<nav id="breadcrumb" aria-label="<?php echo __('Breadcrumb') ?>">
     <?php
-    $this->Breadcrumbs->add(__('LISTS'), ['controller' => 'submissions', 'action' => 'index']);
-    $this->Breadcrumbs->add(__('BUILD'), ['controller' => 'submissions', 'action' => 'build']);
+    $this->Breadcrumbs->add(__('All submissions'), ['controller' => 'submissions', 'action' => 'index']);
+    $this->Breadcrumbs->add(__('Build list'), ['controller' => 'submissions', 'action' => 'build']);
 
     echo $this->Breadcrumbs->render([], ['separator' => ' / ']);
     ?>
 </nav>
 
 <div class="submissions index content">
-    <h2>LIST BUILDER</h2>
-
-    <div class="both"></div>
+    <div class="submissions-header">
+        <h2><?php echo __('List builder') ?></h2>
+    </div>
 
     <fieldset>
-        <legend>README</legend>
+        <legend><?php echo __('Before you start') ?></legend>
 
         <p>
-            You are building a new list based on the <strong><?php echo strtoupper($release_acronym); ?></strong> - <strong><?php echo strtoupper($type_url); ?></strong> list with the new submissions. You cannot use this interface to build lists for previous releases. Based on the provided records, just <strong>select the ones that should be included in this new list</strong>.
+            You are building a new list based on the <strong><?php echo h(strtoupper($release_acronym)); ?></strong> - <strong><?php echo h(strtoupper($type_url)); ?></strong> list with the new submissions. You cannot use this interface to build lists for previous releases. Based on the provided records, just <strong>select the ones that should be included in this new list</strong>.
         </p>
 
         <p>
-            The system will <strong class="highlight">highlight</strong> all those submissions that are possilibly duplicated considering the (<strong>system</strong>, <strong>institution</strong>, <strong>filesystem</strong>) combination. You need to review and pick only the one that should be used in the next release.
+            The system will <strong class="highlight">highlight</strong> all those submissions that are possibly duplicated considering the (<strong>system</strong>, <strong>institution</strong>, <strong>filesystem</strong>) combination. You need to review and pick only the one that should be used in the next release.
         </p>
 
         <p>
@@ -50,7 +48,7 @@
     </fieldset>
 
     <fieldset class="highlight">
-        <strong><?php echo strtoupper($release_acronym); ?></strong> has <strong><?php echo $total_new; ?> accepted submissions</strong>. Before building the next release, make sure all submissions are reviewed. Only accepted submissions will be available for selection!
+        <strong><?php echo h(strtoupper($release_acronym)); ?></strong> has <strong><?php echo $total_new; ?> accepted submissions</strong>. Before building the next release, make sure all submissions are reviewed. Only accepted submissions will be available for selection!
     </fieldset>
 
     <div class="table-responsive custom-table">
@@ -63,9 +61,14 @@
                     <th rowspan="2" class="tb"></th>
                     <th colspan="5" class="tb-center">Information</th>
                     <th colspan="3" class="tb-center">IO500</th>
-                    <th rowspan="2" class="tb-center"><?php echo $this->Paginator->sort('information_10_node_challenge', 'IO500') ?></th>
-                    <th rowspan="2" class="tb-center"><?php echo $this->Paginator->sort('include_in_io500', '10-NODE') ?></th>
-                    <th rowspan="2" class="tb-center"><?php echo $this->Paginator->sort('information_production', 'PROD') ?></th>
+                    <?php
+                    // Plain labels: this action hands the view an array, not a query, and
+                    // Cake 5's Paginator->sort() throws without a pagination instance.
+                    // The first two headings were also swapped relative to their columns.
+                    ?>
+                    <th rowspan="2" class="tb-center"><?php echo __('10-node') ?></th>
+                    <th rowspan="2" class="tb-center"><?php echo __('IO500') ?></th>
+                    <th rowspan="2" class="tb-center"><?php echo __('Prod') ?></th>
                 </tr>
                 <tr>
                     <th class="tb-text">System</th>
@@ -117,11 +120,11 @@
                         // if ($submission->release->acronym == strtoupper($release_acronym)) {
                             if ($submission->information_10_node_challenge) {
                         ?>
-                            <i class="fas fa-check"></i>
+                            <i class="bi bi-check-lg"></i>
                         <?php
                             } else {
                         ?>
-                            <i class="fas fa-ban"></i>
+                            <i class="bi bi-slash-circle"></i>
                         <?php
                             }
                         // }
@@ -132,11 +135,11 @@
                         // if ($submission->release->acronym == strtoupper($release_acronym)) {
                             if ($submission->include_in_io500) {
                         ?>
-                            <i class="fas fa-check"></i>
+                            <i class="bi bi-check-lg"></i>
                         <?php 
                             } else {
                         ?>
-                            <i class="fas fa-ban"></i>
+                            <i class="bi bi-slash-circle"></i>
                         <?php
                             }
                         // }
@@ -144,9 +147,9 @@
                     </td>
                     <td class="tb-center">
                         <?php if ($submission->information_production) { ?>
-                            <i class="fas fa-check"></i>
+                            <i class="bi bi-check-lg"></i>
                         <?php } else { ?>
-                            <i class="fas fa-ban"></i>
+                            <i class="bi bi-slash-circle"></i>
                         <?php } ?>
                     </td>
                 </tr>
